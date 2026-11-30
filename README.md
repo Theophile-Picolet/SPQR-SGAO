@@ -1,5 +1,7 @@
 # SPQR-SGAO : Système de Gestion Centralisé des Références pour Appels d'Offres
 
+[![CI](https://github.com/Theophile-Picolet/SPQR-SGAO/actions/workflows/ci.yml/badge.svg?branch=staging)](https://github.com/Theophile-Picolet/SPQR-SGAO/actions/workflows/ci.yml)
+
 Un Micro-SaaS performant, sécurisé et éco-conçu pour les cabinets de conseil.
 
 ## Le Problème
@@ -264,7 +266,7 @@ Backend Business Logic
 - **Lint / format** : Biome (front et back)
 - **Tests** : Jest + Supertest + ts-jest (back), Jest + Testing Library (front), Playwright (E2E)
 - **Hooks Git** : Husky + lint-staged ; commitlint (Conventional Commits) ; Biome (lint et format) au pre-push, bloquant. Tests unitaires (back et front), d'intégration (routes et base) et E2E en CI sur chaque PR vers `staging`. Branches : `dev` (code validé), `staging` (tests), `feat/…` (une par issue), `main` (production, epic L)
-- **CI/CD** : GitHub Actions (commitlint, lint, tests, build, déploiement)
+- **CI/CD** : GitHub Actions (lint, types, démarrage des conteneurs, tests, déploiement)
 - **Hébergement** : VPS OVH (Docker Compose, Nginx)
 
 ### Choix clés à respecter
