@@ -36,14 +36,31 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run check-types
+      - name: Unit tests with the coverage report
+        run: npm run test:unit --workspace server -- --coverage
+      - name: Publish the coverage report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: app/server/coverage
+          retention-days: 14
 
-  # Builds the images and starts the containers like `npm run docker:up`, with the schema and the test data
+  # Builds the images and starts the containers like `npm run docker:up`, with the schema and the test data,
+  # then runs the integration tests against them (they also stop and restart the database)
   docker:
     runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      # The tests run on the runner and call the containers on their published ports
+      - run: npm ci
       - name: Create server/.env from the model, with values for the CI only
         run: |
           cp server/.env.example server/.env
@@ -57,6 +74,8 @@ jobs:
             server/.env
       - name: Start the containers and wait until they are healthy
         run: docker compose --env-file server/.env up --build --wait --wait-timeout 180
+      - name: Integration tests on the running containers
+        run: npm run test:integration
       - name: Keep the container logs on failure
         if: failure()
         run: docker compose --env-file server/.env logs --no-color > compose.log

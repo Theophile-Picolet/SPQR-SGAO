@@ -11,6 +11,8 @@ const client = new Pool({
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
   ssl: false,
+  // Fail fast when the database does not answer, so a request or the health check never hangs
+  connectionTimeoutMillis: 7000,
 });
 
 // An idle client can fail (network, database restart): log it instead of crashing the process
