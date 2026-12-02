@@ -1,4 +1,5 @@
 import type { FastifyInstance } from "fastify";
+import * as divisionController from "./controllers/divisionController";
 import { check } from "./controllers/healthController";
 
 /* ************************************************************************* */
@@ -11,6 +12,9 @@ import { check } from "./controllers/healthController";
 async function router(app: FastifyInstance) {
   // Health of the API and of the database (tests, Docker healthcheck, monitoring)
   app.get("/api/health", check);
+
+  // Divisions
+  app.get("/api/divisions", divisionController.browse);
 }
 
 /* ************************************************************************* */

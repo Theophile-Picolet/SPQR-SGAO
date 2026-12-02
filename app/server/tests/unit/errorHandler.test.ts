@@ -23,7 +23,7 @@ describe("errorHandler", () => {
     expect(response.json()).toEqual({
       statusCode: 500,
       error: "Internal Server Error",
-      message: "An internal error occurred.",
+      message: "Une erreur interne est survenue.",
     });
     expect(response.body).not.toContain("password");
     expect(response.body).not.toContain("5432");
@@ -38,7 +38,7 @@ describe("errorHandler", () => {
     const response = await app.inject({ method: "GET", url: "/down" });
 
     expect(response.statusCode).toBe(503);
-    expect(response.json().message).toBe("An internal error occurred.");
+    expect(response.json().message).toBe("Une erreur interne est survenue.");
     expect(response.body).not.toContain("ECONNREFUSED");
   });
 

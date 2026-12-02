@@ -16,7 +16,7 @@ const errorHandler = (
     reply.status(status).send({
       statusCode: status,
       error: STATUS_CODES[status] ?? "Internal Server Error",
-      message: "An internal error occurred.",
+      message: "Une erreur interne est survenue.",
     });
     return;
   }
