@@ -1,0 +1,132 @@
+# CI on every pull request to staging.
+# commitlint stays in the local commit-msg hook: it is not run here.
+# The tests (unit, integration on a PostgreSQL service loaded with schema.sql then test-data.sql, E2E) are added in epic E.
+name: CI
+
+on:
+  pull_request:
+    branches: [staging]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Keeps the `prepare` script from installing the Git hooks in CI
+  HUSKY: 0
+
+defaults:
+  run:
+    working-directory: app
+
+jobs:
+  # Same checks as the pre-push hook, in case it was bypassed
+  quality:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          # Same major version as the node image of the Dockerfiles
+          node-version: 26
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run check-types
+      - name: Unit tests with the coverage report
+        run: npm run test:unit --workspace server -- --coverage
+      - name: Publish the coverage report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: app/server/coverage
+          retention-days: 14
+
+  # Builds the images and starts the containers like `npm run docker:up`, with the schema and the test data,
+  # then runs the integration tests against them (they also stop and restart the database)
+  docker:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      # The tests run on the runner and call the containers on their published ports
+      - run: npm ci
+      - name: Create server/.env from the model, with values for the CI only
+        run: |
+          cp server/.env.example server/.env
+          sed -i \
+            -e 's/^APP_PORT=.*/APP_PORT="3001"/' \
+            -e 's/^DB_PORT=.*/DB_PORT="5432"/' \
+            -e 's/^DB_USER=.*/DB_USER="ci"/' \
+            -e 's/^DB_PASSWORD=.*/DB_PASSWORD="ci_password"/' \
+            -e 's/^DB_NAME=.*/DB_NAME="sgao"/' \
+            -e 's/^APP_SECRET=.*/APP_SECRET="ci-secret-ci-secret-ci-secret-ci-secret-1234"/' \
+            server/.env
+      - name: Start the containers and wait until they are healthy
+        run: docker compose --env-file server/.env up --build --wait --wait-timeout 180
+      - name: Integration tests on the running containers
+        run: npm run test:integration
+      - name: Keep the container logs on failure
+        if: failure()
+        run: docker compose --env-file server/.env logs --no-color > compose.log
+      - name: Publish the container logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: compose-logs
+          path: app/compose.log
+          retention-days: 14
+      - name: Stop the containers
+        if: always()
+        run: docker compose --env-file server/.env down -v
+
+  # Not a required check: it runs even when a job fails, to leave the result on the pull request
+  report:
+    needs: [quality, docker]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    defaults:
+      run:
+        # No checkout in this job: the app folder does not exist
+        working-directory: .
+    steps:
+      - name: Summary and comment on the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          QUALITY: ${{ needs.quality.result }}
+          DOCKER: ${{ needs.docker.result }}
+        run: |
+          if [ "$QUALITY" = "success" ] && [ "$DOCKER" = "success" ]; then
+            TITLE="✅ CI réussie"
+          else
+            TITLE="❌ CI en échec"
+          fi
+          {
+            echo "### $TITLE"
+            echo "Commit \`${SHA:0:7}\`"
+            echo
+            echo "| Job | Résultat |"
+            echo "|---|---|"
+            echo "| Lint et types (\`quality\`) | $QUALITY |"
+            echo "| Démarrage des conteneurs (\`docker\`) | $DOCKER |"
+            echo
+            echo "[Voir l'exécution et les journaux]($RUN_URL)"
+          } > body.md
+          cat body.md >> "$GITHUB_STEP_SUMMARY"
+          gh pr comment "$PR_NUMBER" --repo "$REPO" --edit-last --create-if-none --body-file body.md
