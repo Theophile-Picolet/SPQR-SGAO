@@ -1,0 +1,204 @@
+/*
+ * Layout: a grid with named areas cuts the page into zones, flex lays out the content of each zone.
+ * Built from the Hi-Fi mockups, which only have two widths (390px and 1440px): the breakpoint between
+ * mobile (default) and desktop is 64rem (1024px), written in the media queries because a custom property
+ * cannot be used there.
+ */
+
+/* Page background: the photo under the dark overlay */
+.page-bg {
+  min-height: 100dvh;
+  background:
+    linear-gradient(var(--glass-overlay-dark), var(--glass-overlay-dark)),
+    var(--bg-photo) center / cover no-repeat var(--spqr-night);
+  color: var(--glass-text-primary);
+
+  /* Login: a lighter overlay on desktop only (the mobile mockup uses the dark one) */
+  @media (min-width: 64rem) {
+    &.page-bg--login {
+      background:
+        linear-gradient(var(--glass-overlay-login), var(--glass-overlay-login)),
+        var(--bg-photo) center / cover no-repeat var(--spqr-night);
+    }
+  }
+}
+
+/*
+ * Application shell.
+ * Mobile: top bar (4rem), content; the sidebar is a drawer outside the grid.
+ * Desktop: sidebar (15rem) over the full height, and a column with the top bar (4.25rem) and the content.
+ */
+.app-shell {
+  display: grid;
+  min-height: 100dvh;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 4rem minmax(0, 1fr);
+  grid-template-areas:
+    "topbar"
+    "content";
+
+  & > .app-shell__topbar {
+    grid-area: topbar;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spqr-space-2);
+    padding-inline: var(--spqr-space-2);
+  }
+
+  & > .app-shell__content {
+    grid-area: content;
+    display: flex;
+    flex-direction: column;
+    gap: var(--layout-content-gap);
+    min-width: 0;
+    padding: var(--layout-content-padding);
+  }
+
+  /* Mobile: drawer of 18.75rem (screen 23), closed by default */
+  & > .app-shell__sidebar {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--spqr-space-3);
+    width: min(var(--layout-drawer-width), 100%);
+    padding: var(--spqr-space-2);
+    transform: translateX(-100%);
+    transition: transform 200ms ease;
+    visibility: hidden;
+
+    &[data-open="true"] {
+      transform: none;
+      visibility: visible;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    & > .app-shell__sidebar {
+      transition: none;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    grid-template-columns: var(--layout-sidebar-width) minmax(0, 1fr);
+    grid-template-rows: var(--layout-topbar-height) minmax(0, 1fr);
+    grid-template-areas:
+      "sidebar topbar"
+      "sidebar content";
+
+    & > .app-shell__sidebar {
+      position: static;
+      grid-area: sidebar;
+      width: auto;
+      transform: none;
+      visibility: visible;
+    }
+  }
+}
+
+/* Dark layer behind the open drawer (mobile only) */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: var(--glass-overlay-dark);
+
+  @media (min-width: 64rem) {
+    display: none;
+  }
+}
+
+/*
+ * Login: two zones on desktop (brand panel, card of 25rem on the right, 7.5rem from the edge),
+ * the card alone, centred, on mobile.
+ */
+.login-shell {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  padding: var(--spqr-space-2);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "card";
+
+  & > .login-shell__brand {
+    grid-area: brand;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--spqr-space-3);
+    padding-inline: 5rem;
+  }
+
+  & > .login-shell__card {
+    grid-area: card;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.75rem;
+    width: min(21.25rem, 100%);
+    padding: 2.5rem var(--spqr-space-4);
+  }
+
+  @media (min-width: 64rem) {
+    grid-template-columns: minmax(0, 1fr) var(--layout-login-card-width);
+    grid-template-areas: "brand card";
+    padding: 0 7.5rem 0 0;
+
+    & > .login-shell__brand {
+      display: flex;
+    }
+
+    & > .login-shell__card {
+      gap: var(--spqr-space-3);
+      width: 100%;
+      padding: 3rem 2.5rem;
+    }
+  }
+}
+
+/*
+ * Modals sit outside the grid, in a layer over the page: a window of 42.5rem in the centre on desktop,
+ * a sheet glued to the bottom edge on mobile.
+ */
+.modal-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: var(--glass-overlay-dark);
+
+  & > .modal {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-height: 100%;
+    overflow-y: auto;
+    border-radius: 20px 20px 0 0;
+    box-shadow: var(--glass-shadow-sheet);
+  }
+
+  @media (min-width: 64rem) {
+    align-items: center;
+
+    & > .modal {
+      width: min(var(--layout-modal-width), 100%);
+      max-height: calc(100% - 2 * var(--spqr-space-4));
+      border-radius: var(--glass-radius-surface);
+      box-shadow: var(--glass-shadow-modal);
+    }
+  }
+}
+
+/* Zones of a page: stacked blocks, separated by the content gap of the shell */
+.page-zone {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spqr-space-2);
+  min-width: 0;
+}
