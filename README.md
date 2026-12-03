@@ -31,7 +31,7 @@ Trois rôles : **consultant**, **manager**, **admin**.
 | Gérer les utilisateurs et les rôles (désactivation logique) | ❌ | ❌ | ✅ |
 | Gérer les listes de choix (division, type de consultation, etc.) | ❌ | ❌ | ✅ |
 
-**Circuit de modification** : un consultant affecté ne modifie pas une référence, il soumet une demande stockée dans la table transitoire `request`. Les valeurs proposées ne sont reportées dans la table `tender` qu'après approbation d'un manager affecté à la référence ou d'un admin, dans une transaction unique. Une demande de suppression ne peut être décidée que par un admin. Un rejet laisse la référence inchangée.
+**Circuit de modification** : un consultant affecté ne modifie pas une référence, il soumet une demande stockée dans la table transitoire `request`. Les valeurs proposées ne sont reportées dans la table `tenders` qu'après approbation d'un manager affecté à la référence ou d'un admin, dans une transaction unique. Une demande de suppression ne peut être décidée que par un admin. Un rejet laisse la référence inchangée.
 
 **Affectation** : la création affecte automatiquement la référence à son auteur ; un admin complète ensuite l'équipe. L'affectation conditionne l'accès au détail, aux commentaires et au droit de demander une modification. La liste des références, elle, reste visible de tous — c'est la valeur du produit.
 
@@ -82,7 +82,7 @@ Frontend Statique    Backend API
 - **Reverse-proxy** : Nginx (fichiers statiques et leur cache, sécurité, rate-limiting, compression gzip, logging ; aucun cache des réponses API)
 - **Database** : PostgreSQL 14+ (relationnel, indices optimisés)
 - **ORM** : Aucun (requêtes paramétrées directes)
-- **Containerization** : Docker + Docker Compose : 4 conteneurs en développement (`client`, `server`, `db`, `db-test`), 3 en production (`nginx`, `server`, `db`) ; la base de test n'existe jamais en production
+- **Containerization** : Docker + Docker Compose : 3 conteneurs en développement (`client`, `server`, `db`), 3 en production (`nginx`, `server`, `db`) ; la base locale reçoit le schéma et un jeu de test, la base de production le schéma seul
 - **CI/CD** : GitHub Actions (tests, build, déploiement)
 - **Testing Database** : PostgreSQL en container (données de test isolées)
 
