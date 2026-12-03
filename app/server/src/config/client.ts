@@ -3,13 +3,14 @@
 import type { Pool as PgPool, QueryResult, QueryResultRow } from "pg";
 import { Pool } from "pg";
 
+const { DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME } = process.env;
 // Create the PostgreSQL pool from the environment variables (shared by all repositories)
 const client = new Pool({
-  host: process.env.DB_HOST,
-  port: Number(process.env.DB_PORT),
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME,
+  host: DB_HOST,
+  port: Number(DB_PORT),
+  user: DB_USER,
+  password: DB_PASSWORD,
+  database: DB_NAME,
   ssl: false,
   // Fail fast when the database does not answer, so a request or the health check never hangs
   connectionTimeoutMillis: 7000,

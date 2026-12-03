@@ -1,4 +1,4 @@
-CREATE TABLE "user" (
+CREATE TABLE users (
     id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     email VARCHAR(255) UNIQUE NOT NULL,
     hashed_password VARCHAR(255) NOT NULL,
@@ -10,14 +10,14 @@ CREATE TABLE "user" (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_by INTEGER,
-    FOREIGN KEY (updated_by) REFERENCES "user"(id) ON DELETE SET NULL
+    FOREIGN KEY (updated_by) REFERENCES users(id) ON DELETE SET NULL
 );
 
-CREATE INDEX idx_user_email ON "user"(email);
-CREATE INDEX idx_user_role ON "user"(role);
-CREATE INDEX idx_user_active ON "user"(email) WHERE is_active = TRUE;
+CREATE INDEX idx_users_email ON users(email);
+CREATE INDEX idx_users_role ON users(role);
+CREATE INDEX idx_users_active ON users(email) WHERE is_active = TRUE;
 
-CREATE TABLE division (
+CREATE TABLE divisions (
     id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     label VARCHAR(100) UNIQUE NOT NULL,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
@@ -25,7 +25,7 @@ CREATE TABLE division (
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE subject (
+CREATE TABLE subjects (
     id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     label VARCHAR(255) UNIQUE NOT NULL,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
@@ -33,7 +33,7 @@ CREATE TABLE subject (
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE community (
+CREATE TABLE communities (
     id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     label VARCHAR(255) UNIQUE NOT NULL,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
@@ -41,7 +41,7 @@ CREATE TABLE community (
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE consultation (
+CREATE TABLE consultations (
     id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     label VARCHAR(50) UNIQUE NOT NULL,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
@@ -49,12 +49,12 @@ CREATE TABLE consultation (
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE INDEX idx_division_active ON division(label) WHERE is_active = TRUE;
-CREATE INDEX idx_subject_active ON subject(label) WHERE is_active = TRUE;
-CREATE INDEX idx_community_active ON community(label) WHERE is_active = TRUE;
-CREATE INDEX idx_consultation_active ON consultation(label) WHERE is_active = TRUE;
+CREATE INDEX idx_divisions_active ON divisions(label) WHERE is_active = TRUE;
+CREATE INDEX idx_subjects_active ON subjects(label) WHERE is_active = TRUE;
+CREATE INDEX idx_communities_active ON communities(label) WHERE is_active = TRUE;
+CREATE INDEX idx_consultations_active ON consultations(label) WHERE is_active = TRUE;
 
-CREATE TABLE tender (
+CREATE TABLE tenders (
     id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     division_id INTEGER,
     community_id INTEGER,
@@ -84,12 +84,12 @@ CREATE TABLE tender (
 
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
 
-    FOREIGN KEY (creator_id) REFERENCES "user"(id) ON DELETE RESTRICT,
-    FOREIGN KEY (updated_by) REFERENCES "user"(id) ON DELETE SET NULL,
-    FOREIGN KEY (consultation_id) REFERENCES consultation(id) ON DELETE RESTRICT,
-    FOREIGN KEY (division_id) REFERENCES division(id) ON DELETE RESTRICT,
-    FOREIGN KEY (subject_id) REFERENCES subject(id) ON DELETE RESTRICT,
-    FOREIGN KEY (community_id) REFERENCES community(id) ON DELETE RESTRICT,
+    FOREIGN KEY (creator_id) REFERENCES users(id) ON DELETE RESTRICT,
+    FOREIGN KEY (updated_by) REFERENCES users(id) ON DELETE SET NULL,
+    FOREIGN KEY (consultation_id) REFERENCES consultations(id) ON DELETE RESTRICT,
+    FOREIGN KEY (division_id) REFERENCES divisions(id) ON DELETE RESTRICT,
+    FOREIGN KEY (subject_id) REFERENCES subjects(id) ON DELETE RESTRICT,
+    FOREIGN KEY (community_id) REFERENCES communities(id) ON DELETE RESTRICT,
 
     CONSTRAINT chk_winner_consistency CHECK (
         (result = 'Remportée' AND winner_name = 'SPQR' AND win_price IS NULL)
@@ -102,15 +102,15 @@ CREATE TABLE tender (
     )
 );
 
-CREATE INDEX idx_tender_division ON tender(division_id);
-CREATE INDEX idx_tender_consultation ON tender(consultation_id);
-CREATE INDEX idx_tender_subject ON tender(subject_id);
-CREATE INDEX idx_tender_community ON tender(community_id);
-CREATE INDEX idx_tender_result ON tender(result);
-CREATE INDEX idx_tender_creator ON tender(creator_id);
-CREATE INDEX idx_tender_visible ON tender(created_at DESC) WHERE is_active = TRUE;
+CREATE INDEX idx_tenders_division ON tenders(division_id);
+CREATE INDEX idx_tenders_consultation ON tenders(consultation_id);
+CREATE INDEX idx_tenders_subject ON tenders(subject_id);
+CREATE INDEX idx_tenders_community ON tenders(community_id);
+CREATE INDEX idx_tenders_result ON tenders(result);
+CREATE INDEX idx_tenders_creator ON tenders(creator_id);
+CREATE INDEX idx_tenders_visible ON tenders(created_at DESC) WHERE is_active = TRUE;
 
-CREATE TABLE assignment (
+CREATE TABLE assignments (
     id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     user_id INTEGER NOT NULL,
     tender_id INTEGER NOT NULL,
@@ -120,17 +120,17 @@ CREATE TABLE assignment (
     assigned_by INTEGER NOT NULL,
     assigned_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
 
-    FOREIGN KEY (user_id) REFERENCES "user"(id) ON DELETE RESTRICT,
-    FOREIGN KEY (tender_id) REFERENCES tender(id) ON DELETE RESTRICT,
-    FOREIGN KEY (assigned_by) REFERENCES "user"(id) ON DELETE RESTRICT,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT,
+    FOREIGN KEY (tender_id) REFERENCES tenders(id) ON DELETE RESTRICT,
+    FOREIGN KEY (assigned_by) REFERENCES users(id) ON DELETE RESTRICT,
 
     CONSTRAINT uq_assignment_user_tender UNIQUE (user_id, tender_id)
 );
 
-CREATE INDEX idx_assignment_user_active ON assignment(user_id) WHERE statut = 'active';
-CREATE INDEX idx_assignment_tender_active ON assignment(tender_id) WHERE statut = 'active';
+CREATE INDEX idx_assignments_user_active ON assignments(user_id) WHERE statut = 'active';
+CREATE INDEX idx_assignments_tender_active ON assignments(tender_id) WHERE statut = 'active';
 
-CREATE TABLE comment (
+CREATE TABLE comments (
     id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     user_id INTEGER NOT NULL,
     tender_id INTEGER NOT NULL,
@@ -139,14 +139,14 @@ CREATE TABLE comment (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
 
-    FOREIGN KEY (user_id) REFERENCES "user"(id) ON DELETE RESTRICT,
-    FOREIGN KEY (tender_id) REFERENCES tender(id) ON DELETE RESTRICT
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT,
+    FOREIGN KEY (tender_id) REFERENCES tenders(id) ON DELETE RESTRICT
 );
 
-CREATE INDEX idx_comment_tender ON comment(tender_id) WHERE is_active = TRUE;
-CREATE INDEX idx_comment_user ON comment(user_id);
+CREATE INDEX idx_comments_tender ON comments(tender_id) WHERE is_active = TRUE;
+CREATE INDEX idx_comments_user ON comments(user_id);
 
-CREATE TABLE request (
+CREATE TABLE requests (
     id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     tender_id INTEGER NOT NULL,
     requested_by_id INTEGER NOT NULL,
@@ -177,13 +177,13 @@ CREATE TABLE request (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     reviewed_at TIMESTAMPTZ,
 
-    FOREIGN KEY (tender_id) REFERENCES tender(id) ON DELETE RESTRICT,
-    FOREIGN KEY (requested_by_id) REFERENCES "user"(id) ON DELETE RESTRICT,
-    FOREIGN KEY (reviewed_by_id) REFERENCES "user"(id) ON DELETE RESTRICT,
-    FOREIGN KEY (new_division_id) REFERENCES division(id) ON DELETE RESTRICT,
-    FOREIGN KEY (new_subject_id) REFERENCES subject(id) ON DELETE RESTRICT,
-    FOREIGN KEY (new_community_id) REFERENCES community(id) ON DELETE RESTRICT,
-    FOREIGN KEY (new_consultation_id) REFERENCES consultation(id) ON DELETE RESTRICT,
+    FOREIGN KEY (tender_id) REFERENCES tenders(id) ON DELETE RESTRICT,
+    FOREIGN KEY (requested_by_id) REFERENCES users(id) ON DELETE RESTRICT,
+    FOREIGN KEY (reviewed_by_id) REFERENCES users(id) ON DELETE RESTRICT,
+    FOREIGN KEY (new_division_id) REFERENCES divisions(id) ON DELETE RESTRICT,
+    FOREIGN KEY (new_subject_id) REFERENCES subjects(id) ON DELETE RESTRICT,
+    FOREIGN KEY (new_community_id) REFERENCES communities(id) ON DELETE RESTRICT,
+    FOREIGN KEY (new_consultation_id) REFERENCES consultations(id) ON DELETE RESTRICT,
 
     CONSTRAINT chk_request_content CHECK (
         (request_type = 'update' AND num_nonnulls(
@@ -203,15 +203,15 @@ CREATE TABLE request (
     )
 );
 
-CREATE INDEX idx_request_statut ON request(statut) WHERE statut = 'pending';
-CREATE INDEX idx_request_tender ON request(tender_id);
-CREATE INDEX idx_request_requested_by ON request(requested_by_id);
+CREATE INDEX idx_requests_statut ON requests(statut) WHERE statut = 'pending';
+CREATE INDEX idx_requests_tender ON requests(tender_id);
+CREATE INDEX idx_requests_requested_by ON requests(requested_by_id);
 
-CREATE UNIQUE INDEX idx_request_unique_pending
-    ON request(tender_id, requested_by_id, request_type)
+CREATE UNIQUE INDEX idx_requests_unique_pending
+    ON requests(tender_id, requested_by_id, request_type)
     WHERE statut = 'pending';
 
-CREATE TABLE notification (
+CREATE TABLE notifications (
     id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     recipient_id INTEGER NOT NULL,
     author_id INTEGER,
@@ -233,18 +233,18 @@ CREATE TABLE notification (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     read_at TIMESTAMPTZ,
 
-    FOREIGN KEY (recipient_id) REFERENCES "user"(id) ON DELETE RESTRICT,
-    FOREIGN KEY (author_id) REFERENCES "user"(id) ON DELETE SET NULL,
-    FOREIGN KEY (tender_id) REFERENCES tender(id) ON DELETE RESTRICT,
-    FOREIGN KEY (assignment_id) REFERENCES assignment(id) ON DELETE CASCADE,
-    FOREIGN KEY (comment_id) REFERENCES comment(id) ON DELETE CASCADE,
-    FOREIGN KEY (request_id) REFERENCES request(id) ON DELETE CASCADE,
+    FOREIGN KEY (recipient_id) REFERENCES users(id) ON DELETE RESTRICT,
+    FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE SET NULL,
+    FOREIGN KEY (tender_id) REFERENCES tenders(id) ON DELETE RESTRICT,
+    FOREIGN KEY (assignment_id) REFERENCES assignments(id) ON DELETE CASCADE,
+    FOREIGN KEY (comment_id) REFERENCES comments(id) ON DELETE CASCADE,
+    FOREIGN KEY (request_id) REFERENCES requests(id) ON DELETE CASCADE,
 
     CONSTRAINT chk_notification_read CHECK (
         (is_read = FALSE AND read_at IS NULL) OR (is_read = TRUE AND read_at IS NOT NULL)
     )
 );
 
-CREATE INDEX idx_notification_recipient_unread
-    ON notification(recipient_id, created_at DESC) WHERE is_read = FALSE;
-CREATE INDEX idx_notification_tender ON notification(tender_id);
+CREATE INDEX idx_notifications_recipient_unread
+    ON notifications(recipient_id, created_at DESC) WHERE is_read = FALSE;
+CREATE INDEX idx_notifications_tender ON notifications(tender_id);
