@@ -1,4 +1,4 @@
-/* Global styles. Design tokens, reusable objects and layout will be added by US 00.6. */
+/* Base styles: reset, typography, focus. The tokens and the reusable objects are in designToken.css, the layout in layout.css. */
 *,
 *::before,
 *::after {
@@ -7,7 +7,17 @@
 
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
+  background-color: var(--spqr-night);
+  color: var(--glass-text-primary);
+  font-family: var(--spqr-font);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+}
+
+/* Visible keyboard focus on every interactive element */
+:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
 }
 
 .home {
