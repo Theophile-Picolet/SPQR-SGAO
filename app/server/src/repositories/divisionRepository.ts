@@ -1,12 +1,12 @@
 import Pg from "../config/client";
 
-export interface Division {
+export type Division = {
   id: number;
   label: string;
   is_active: boolean;
   created_at: Date;
   updated_at: Date;
-}
+};
 
 class DivisionRepository {
   async readAll(): Promise<Division[]> {
