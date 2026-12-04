@@ -50,14 +50,8 @@
   }
 }
 
-.styleguide__row--end {
-  justify-content: flex-end;
-}
-
-/* A section whose menu opens over the next ones: its glass is a stacking context, so it must be above them */
-.styleguide__section--raised {
-  position: relative;
-  z-index: 1;
+.styleguide__row--between {
+  justify-content: space-between;
 }
 
 /* Cards in one column of mobile width, as on the 390px mockups */

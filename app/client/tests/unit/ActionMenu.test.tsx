@@ -145,3 +145,74 @@ describe("ActionMenu", () => {
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
   });
 });
+
+describe("ActionMenu: where the list is drawn", () => {
+  it("draws the list at the end of the page, not inside the component", () => {
+    const { container } = render(
+      <ActionMenu
+        label="Actions"
+        items={[{ label: "Modifier", onSelect: jest.fn() }]}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Actions" }));
+    const menu = screen.getByRole("menu");
+    expect(container).not.toContainElement(menu);
+    expect(menu.parentElement).toBe(document.body);
+    // jsdom has no layout: the button is at 0, so the list is placed 4px under it
+    expect(menu).toHaveStyle({ top: "4px" });
+  });
+
+  it("draws the list inside the open modal that holds the menu", () => {
+    render(
+      <dialog open>
+        <ActionMenu
+          label="Actions"
+          items={[{ label: "Modifier", onSelect: jest.fn() }]}
+        />
+      </dialog>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Actions" }));
+    expect(screen.getByRole("menu").parentElement).toBe(
+      document.querySelector("dialog"),
+    );
+  });
+
+  it("closes when the page scrolls or the window is resized", () => {
+    const { trigger } = renderMenu();
+    fireEvent.click(trigger);
+    fireEvent.scroll(document);
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+
+    fireEvent.click(trigger);
+    fireEvent(window, new Event("resize"));
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  });
+
+  it("stays open when the list itself scrolls", () => {
+    const { trigger } = renderMenu();
+    fireEvent.click(trigger);
+    fireEvent.scroll(screen.getByRole("menu"));
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+  });
+});
+
+describe("ActionMenu: side of the list", () => {
+  const items = [{ label: "Modifier", onSelect: jest.fn() }];
+  const open = (align?: "start" | "end") => {
+    render(<ActionMenu label="Actions" items={items} align={align} />);
+    fireEvent.click(screen.getByRole("button", { name: "Actions" }));
+    return screen.getByRole("menu");
+  };
+
+  it("ends under the right edge of the button by default", () => {
+    const menu = open();
+    expect(menu.style.right).not.toBe("");
+    expect(menu.style.left).toBe("");
+  });
+
+  it("starts under the left edge of the button with align start", () => {
+    const menu = open("start");
+    expect(menu.style.left).not.toBe("");
+    expect(menu.style.right).toBe("");
+  });
+});

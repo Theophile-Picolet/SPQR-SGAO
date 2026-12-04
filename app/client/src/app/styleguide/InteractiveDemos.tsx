@@ -119,8 +119,13 @@ export function MenuDemo() {
   ];
   return (
     <>
-      <div className="styleguide__row styleguide__row--end">
-        <ActionMenu label="Actions pour la référence" items={items} />
+      <div className="styleguide__row styleguide__row--between">
+        <ActionMenu
+          label="Actions (bouton à gauche)"
+          items={items}
+          align="start"
+        />
+        <ActionMenu label="Actions (bouton à droite)" items={items} />
       </div>
       {status}
     </>

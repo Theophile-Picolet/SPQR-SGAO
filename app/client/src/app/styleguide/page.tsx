@@ -32,13 +32,10 @@ export const metadata: Metadata = { title: "Styleguide | SGAO" };
 function Section({
   title,
   bare = false,
-  raised = false,
   children,
 }: {
   title: string;
   bare?: boolean;
-  // The section holds a menu that opens over the next sections
-  raised?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -46,7 +43,6 @@ function Section({
       className={classNames(
         "styleguide__section",
         !bare && "surface surface--medium",
-        raised && "styleguide__section--raised",
       )}
     >
       <h2 className="text-h2">{title}</h2>
@@ -243,11 +239,11 @@ export default function StyleguidePage() {
           </div>
         </Section>
 
-        <Section title="Menu ⋯ et tags de rôle" raised>
+        <Section title="Menu ⋯ et tags de rôle">
           <MenuDemo />
         </Section>
 
-        <Section title="Tableau : colonne Actions et compte désactivé" raised>
+        <Section title="Tableau : colonne Actions et compte désactivé">
           <TableDemo />
         </Section>
 

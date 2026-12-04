@@ -192,25 +192,23 @@
   --banner-icon: var(--glass-text-secondary);
 }
 
-/* Menu "⋯": the button and the list under it, aligned on the right edge of the button */
+/* Menu "⋯": the button, and the list under it aligned on its right edge */
 .menu {
-  position: relative;
   display: inline-flex;
 }
 
+/* Drawn at the end of the page and placed by the component (top, right): see ActionMenu */
 .menu__list {
-  position: absolute;
-  top: calc(100% + 0.25rem);
-  right: 0;
-  z-index: 20;
+  position: fixed;
+  z-index: 40;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 0.125rem;
   width: max-content;
   min-width: 15rem;
-  max-width: min(22rem, calc(100vw - 2rem));
+  max-width: min(22.5rem, calc(100vw - 2rem));
   padding: 0.375rem;
-  box-shadow: var(--glass-shadow-modal);
 }
 
 /* A row of the menu: icon, label, and the roles allowed on the right. The hover is .hoverable. */
