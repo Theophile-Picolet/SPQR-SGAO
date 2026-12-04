@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import "@/styles/designToken.css";
 import "@/styles/global.css";
 import "@/styles/layout.css";
+import "@/styles/form.css";
 import Providers from "@/components/Providers";
 
 export const metadata: Metadata = {

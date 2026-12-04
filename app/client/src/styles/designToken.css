@@ -61,8 +61,15 @@
   --glass-stroke-input: #ffffff33;
   --glass-text-primary: #fff;
   --glass-text-secondary: #ffffffcc;
-  --glass-text-tertiary: #ffffffb3;
-  --glass-text-placeholder: #ffffff80;
+  /*
+   * Accessibility: the board has #ffffffb3 and #ffffff80, which give 3.95:1 and 2.83:1 in the worst case (white photo).
+   * Both are raised to #ffffffcc, the value of the secondary text: 4.6:1 on a surface in the same worst case.
+   * In a field, with a bright blue-grey pixel (110, 150, 175) standing for the lightest area of the photo
+   * (estimated by eye): 4.7:1 in a modal and 4.1:1 on the login card, whose overlay is lighter.
+   * Back to the board: put the two old values back here, nothing else changes.
+   */
+  --glass-text-tertiary: #ffffffcc;
+  --glass-text-placeholder: #ffffffcc;
   --glass-overlay-dark: #0a1a2ecc;
 
   /* Glass: radius and blur */
@@ -114,6 +121,11 @@
   --focus-ring-color: var(--white);
   --focus-ring-width: 2px;
   --focus-ring-offset: 2px;
+
+  /* Added: heights of the buttons (default, large in modals and on the login card) and of a field */
+  --button-height: 2.5rem;
+  --button-height-large: 2.75rem;
+  --control-height: 2.625rem;
 
   /* Added: images (the photo of the pages is under the overlay) */
   --bg-photo: url("/images/header-spqr-coupole.jpg");
