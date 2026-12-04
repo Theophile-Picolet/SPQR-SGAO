@@ -14,6 +14,17 @@ body {
   line-height: var(--line-height-body);
 }
 
+/* Spacing between blocks is set by the layout (gap), not by the default margins of the browser */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p {
+  margin: 0;
+}
+
 /* Visible keyboard focus on every interactive element */
 :focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring-color);

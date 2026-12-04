@@ -1,0 +1,63 @@
+/* Style guide page (/styleguide): every component of the design system on the glass background. */
+.styleguide {
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-content-gap);
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: var(--layout-content-padding);
+}
+
+.styleguide__section {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem;
+}
+
+.styleguide__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+/* A grid of fields, as in the modals */
+.styleguide__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 1rem;
+}
+
+/* Room between the samples, so that each shadow can be seen on its own */
+.styleguide__row--spaced {
+  gap: 2rem;
+}
+
+.styleguide__sample {
+  padding: 1rem;
+
+  &.styleguide__sample--login {
+    box-shadow: var(--glass-shadow-login);
+  }
+
+  &.styleguide__sample--modal {
+    box-shadow: var(--glass-shadow-modal);
+  }
+
+  &.styleguide__sample--sheet {
+    box-shadow: var(--glass-shadow-sheet);
+  }
+}
+
+.styleguide__row--between {
+  justify-content: space-between;
+}
+
+/* Cards in one column of mobile width, as on the 390px mockups */
+.styleguide__cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 22.5rem;
+}

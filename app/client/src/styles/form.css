@@ -1,0 +1,200 @@
+/* Buttons and form fields (US 00.6.3). Colours and sizes come from designToken.css. */
+
+/* Button: the structure here, the skin in the variants through --button-bg and --button-text */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  height: var(--button-height);
+  padding: 0 1.25rem;
+  border: 1px solid var(--button-border, transparent);
+  border-radius: var(--glass-radius-control);
+  background: var(--button-bg);
+  color: var(--button-text, var(--glass-text-primary));
+  font: inherit;
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+
+  /* Main action: red, with its shadow */
+  &.button--primary {
+    --button-bg: var(--spqr-accent);
+    box-shadow: var(--glass-shadow-accent);
+
+    &:hover:not(:disabled) {
+      --button-bg: var(--spqr-accent-hover);
+    }
+  }
+
+  /* Destructive action (delete, withdraw): same red, without the shadow */
+  &.button--destructive {
+    --button-bg: var(--spqr-accent);
+
+    &:hover:not(:disabled) {
+      --button-bg: var(--spqr-accent-hover);
+    }
+  }
+
+  /* Secondary action: glass */
+  &.button--secondary {
+    --button-bg: var(--glass-bg-input);
+    --button-border: var(--glass-stroke-input);
+
+    &:hover:not(:disabled) {
+      --button-bg: var(--glass-hover-bg);
+    }
+  }
+
+  /* Cancel, reset: outline only */
+  &.button--ghost {
+    --button-bg: transparent;
+    --button-border: var(--glass-stroke-input);
+    --button-text: var(--glass-text-secondary);
+
+    &:hover:not(:disabled) {
+      --button-bg: var(--glass-hover-bg);
+      --button-text: var(--glass-hover-text);
+    }
+  }
+
+  /* Modals and login card */
+  &.button--large {
+    height: var(--button-height-large);
+  }
+
+  &.button--block {
+    width: 100%;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+}
+
+/* Button with an icon only (close a modal, open a menu, open a card): a square, no frame until hovered */
+.icon-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--glass-radius-control);
+  background: transparent;
+  color: var(--glass-text-secondary);
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+
+  & > svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  &:hover {
+    background: var(--glass-hover-bg);
+    color: var(--glass-hover-text);
+  }
+}
+
+/* Field: label, control and error message */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.field__label {
+  color: var(--glass-text-secondary);
+  font-size: var(--font-size-label);
+  font-weight: 500;
+}
+
+.field__control {
+  width: 100%;
+  height: var(--control-height);
+  padding: 0 0.75rem;
+  border: 1px solid var(--glass-stroke-input);
+  border-radius: var(--glass-radius-control);
+  background: var(--glass-bg-input);
+  color: var(--glass-text-primary);
+  /* Native pickers (date, list) are drawn in their dark version */
+  color-scheme: dark;
+  font: inherit;
+  font-size: var(--font-size-small);
+
+  &::placeholder {
+    color: var(--glass-text-placeholder);
+    opacity: 1;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  &.field__control--area {
+    height: auto;
+    min-height: 5.625rem;
+    padding: 0.75rem;
+    resize: vertical;
+  }
+
+  &.field__control--select {
+    appearance: none;
+    padding-right: 2.25rem;
+  }
+}
+
+.field--invalid .field__control {
+  border-color: var(--spqr-danger-soft-stroke);
+}
+
+/* Wraps the native list to put the chevron on it */
+.field__select {
+  position: relative;
+}
+
+.field__chevron {
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  translate: 0 -50%;
+  width: 0.875rem;
+  height: 0.875rem;
+  color: var(--glass-text-placeholder);
+  pointer-events: none;
+}
+
+.field__error {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.375rem;
+  margin: 0;
+  color: var(--spqr-danger-soft-text);
+  font-size: var(--font-size-label);
+
+  & > svg {
+    flex: none;
+    width: 0.875rem;
+    height: 0.875rem;
+    margin-top: 0.0625rem;
+    color: var(--spqr-danger-soft-icon);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .icon-button {
+    transition: none;
+  }
+}

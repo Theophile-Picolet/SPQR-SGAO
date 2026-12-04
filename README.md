@@ -12,6 +12,117 @@ Les consultants en politique/finances publiques perdent **3-4 heures par appel d
 
 ---
 
+## Démarrer le projet
+
+Tout se lance depuis le dossier `app/`.
+
+### Prérequis
+
+- Git
+- Node.js 26 et npm (même version majeure que les Dockerfiles et la CI)
+- Docker avec Compose v2 (`docker compose`)
+- `openssl`, pour générer le secret des jetons
+
+### Installation
+
+```bash
+git clone https://github.com/Theophile-Picolet/SPQR-SGAO.git
+cd SPQR-SGAO/app
+npm ci
+```
+
+`npm ci` installe aussi les hooks Git (script `prepare`, Husky), voir [Hooks Git](#hooks-git).
+
+### Variables d'environnement
+
+Deux fichiers, ignorés par Git, à créer à partir des modèles versionnés :
+
+```bash
+cp server/.env.example server/.env
+cp client/.env.example client/.env.local
+```
+
+Les modèles contiennent des valeurs à remplacer. Ne commite jamais `.env` ni `.env.local`.
+
+| Fichier | Variable | Rôle |
+|---|---|---|
+| `server/.env` | `NODE_ENV` | `development` : erreurs détaillées pour déboguer. Toute autre valeur, ou aucune : message générique sur les erreurs 5xx |
+| | `APP_PORT` | Port de l'API (par exemple `3001`, la valeur du modèle du client) |
+| | `DB_HOST` | `localhost` quand l'API tourne sur ta machine ; Docker Compose le remplace par le nom du service |
+| | `DB_PORT` | Port de PostgreSQL, aussi publié sur `localhost` par Docker Compose (par exemple `5432`) |
+| | `DB_USER`, `DB_PASSWORD`, `DB_NAME` | Identifiants et nom de la base locale, au choix |
+| | `ALLOWED_ORIGINS` | Origines autorisées par CORS, séparées par des virgules : l'adresse du client (`http://localhost:3000`) |
+| | `APP_SECRET` | Secret de signature des jetons, 32 caractères au moins, différent dans chaque environnement : `openssl rand -base64 48` |
+| `client/.env.local` | `API_URL` | Adresse de l'API, sans barre finale, avec le même port que `APP_PORT`. Écrite dans le JavaScript à la compilation : la changer demande une nouvelle compilation. Avec Docker Compose, elle est fournie par le conteneur |
+
+PostgreSQL ne lit `DB_USER`, `DB_PASSWORD` et `DB_NAME` qu'au premier démarrage, quand le volume est vide : après les avoir changés, lance `npm run docker:reset`.
+
+### Lancer avec Docker (recommandé)
+
+```bash
+npm run docker:up
+```
+
+Construit les images puis démarre trois conteneurs : la base (le schéma et le jeu de test sont chargés au premier démarrage), l'API et le client.
+
+| Quoi | Adresse |
+|---|---|
+| Client | http://localhost:3000 |
+| Page de contrôle des composants | http://localhost:3000/styleguide |
+| API | `http://localhost:${APP_PORT}/api`, par exemple `/api/health` et `/api/divisions` |
+
+Arrêter : `npm run docker:down`. Revenir aux données initiales (supprime le volume de la base) : `npm run docker:reset`.
+
+### Lancer sans conteneur pour le client et l'API
+
+Utile pour le rechargement à chaud et les débogueurs. La base reste dans Docker.
+
+```bash
+npm run docker:db   # terminal 1 : la base seule, au premier plan
+npm run dev         # terminal 2 : client et API ensemble
+```
+
+Il faut `DB_HOST="localhost"` dans `server/.env` et un `client/.env.local`. `npm run dev:client` et `npm run dev:server` lancent chacun leur partie.
+
+### Commandes
+
+Toutes se lancent depuis `app/`.
+
+| Commande | Effet |
+|---|---|
+| `npm run dev`, `dev:client`, `dev:server` | Serveurs de développement, ensemble ou séparés |
+| `npm run build` | Compile le client (export statique dans `client/out`) et l'API |
+| `npm run lint` | Biome : vérifie le style et les erreurs (`npm run format` réécrit les fichiers) |
+| `npm run check-types` | TypeScript, client et API |
+| `npm run test:unit` | Tests unitaires, client (Jest, Testing Library) et API (Jest) |
+| `npm run test:integration` | Tests de l'API sur les conteneurs : lance d'abord `npm run docker:up`. Ils arrêtent et relancent la base, et lisent `APP_PORT` dans `server/.env` (`TEST_API_URL` pour une autre adresse) |
+| `npm run docker:up`, `docker:down`, `docker:reset` | Démarrer, arrêter, repartir de zéro |
+| `npm run docker:db` | La base seule (`npm run "docker:db stop"` et `"docker:db start"` l'arrêtent et la relancent) |
+
+Un seul workspace, avec le rapport de couverture : `npm run test:unit --workspace client -- --coverage`.
+
+### Hooks Git
+
+Installés par `npm ci` (Husky), ils s'exécutent sur ta machine :
+
+| Hook | Ce qu'il lance |
+|---|---|
+| `pre-commit` | lint-staged : `biome check --write` sur les fichiers indexés |
+| `commit-msg` | commitlint : le message doit suivre les Conventional Commits |
+| `pre-push` | `biome check .` et `npm run check-types`, bloquants |
+
+### Intégration continue
+
+GitHub Actions ([`ci.yml`](.github/workflows/ci.yml)) s'exécute sur chaque pull request vers `staging`, avec Node 26 :
+
+- `quality` : lint, types, tests unitaires de l'API et du client, avec les rapports de couverture publiés (14 jours) ;
+- `docker` : construit les images, démarre les conteneurs avec le schéma et le jeu de test, puis lance les tests d'intégration ;
+- `report` : laisse le résultat en commentaire de la pull request (pas une vérification obligatoire).
+
+commitlint ne tourne qu'en local, dans le hook `commit-msg`. Les tests de bout en bout seront ajoutés avec l'epic E.
+
+---
+
 ## Règles métier
 
 Trois rôles : **consultant**, **manager**, **admin**.
@@ -65,14 +176,14 @@ Frontend Statique    Backend API
 ```
 
 ### Frontend
-- **Framework** : [Next.js 14+](https://nextjs.org/) (Static Site Generation)
+- **Framework** : [Next.js 16](https://nextjs.org/) (Static Site Generation)
 - **Language** : TypeScript (fichiers `.tsx`)
 - **Styling** : CSS natif (variables CSS, imbrication, approche OOCSS), sans Bootstrap ni Sass ; icônes Lucide (import par icône)
 - **Bundle** : <200KB gzipped (lazy-loaded par route)
 - **Deployment** : HTML statique pré-généré (zéro calcul runtime)
 
 ### Backend
-- **Runtime** : Node.js 18+
+- **Runtime** : Node.js 26
 - **Framework** : Fastify (TypeScript, plugins officiels, faible surcoût)
 - **Validation** : schémas JSON natifs de Fastify (données envoyées par le front)
 - **Authentication** : JWT stateless dans un cookie HttpOnly (1h, SameSite=Strict) + Argon2 password hashing
@@ -80,7 +191,7 @@ Frontend Statique    Backend API
 
 ### Infrastructure
 - **Reverse-proxy** : Nginx (fichiers statiques et leur cache, sécurité, rate-limiting, compression gzip, logging ; aucun cache des réponses API)
-- **Database** : PostgreSQL 14+ (relationnel, indices optimisés)
+- **Database** : PostgreSQL 16 (relationnel, indices optimisés)
 - **ORM** : Aucun (requêtes paramétrées directes)
 - **Containerization** : Docker + Docker Compose : 3 conteneurs en développement (`client`, `server`, `db`), 3 en production (`nginx`, `server`, `db`) ; la base locale reçoit le schéma et un jeu de test, la base de production le schéma seul
 - **CI/CD** : GitHub Actions (tests, build, déploiement)
@@ -138,7 +249,7 @@ Frontend Statique    Backend API
 | **[ARCHITECTURE.md](docs/ARCHITECTURE.md)** | **Stack détaillée, justifications, caching stratégique, déploiement** |
 | **[DESIGN.md](docs/DESIGN.md)** | Charte graphique, design tokens, RGAA 4.1 |
 | **[diagrams/](docs/diagrams/)** | Diagrammes UML (use-cases, déploiement, séquence, MERISE) |
-| **[phase2/](phase2/)** | Phase 2 : backlog complet au format Epic > US > issue (`us.md`, source unique), résumé des epics (`epic.md`), écarts d'alignement (`ecarts.md`) |
+| **Backlog** | Issues et GitHub Project du dépôt : Epic > US > issue (cartes #27 à #189) |
 | **[wireframes/wireframe.pen](docs/wireframes/wireframe.pen)** | Maquettes Hi-Fi, design system et planche Merise (fichier Pencil) |
 
 **→ Lire [ARCHITECTURE.md](docs/ARCHITECTURE.md) en priorité pour comprendre les choix techniques.**
@@ -151,6 +262,13 @@ Frontend Statique    Backend API
 SPQR-SGAO/
 ├── README.md                        ← Vous êtes ici
 ├── .gitignore
+├── .github/workflows/ci.yml         Intégration continue
+├── app/
+│   ├── client/                      Next.js (export statique), composants, styles, tests
+│   ├── server/                      API Fastify, tests unitaires et d'intégration
+│   ├── database/                    schema.sql, test-data.sql
+│   ├── docker-compose*.yml          Développement et production
+│   └── .husky/                      Hooks Git
 └── docs/
     ├── PRD.md                       Product Requirements Document
     ├── SPECS.md                     User Stories + Gherkin scenarios
@@ -258,9 +376,9 @@ Backend Business Logic
 3. Consulter [diagrams/02-DEPLOYMENT.md](docs/diagrams/02-DEPLOYMENT.md) → architecture système
 
 ### Stack à utiliser
-- **Frontend** : Next.js 14+, TypeScript (TSX), CSS natif (OOCSS)
+- **Frontend** : Next.js 16, TypeScript (TSX), CSS natif (OOCSS)
 - **Backend** : Node.js + Fastify + Argon2
-- **Database** : PostgreSQL 14+
+- **Database** : PostgreSQL 16
 - **Infra** : Nginx reverse-proxy (fichiers statiques, compression, logging, rate-limiting)
 - **Containerization** : Docker + Docker Compose (obligatoire)
 - **Lint / format** : Biome (front et back)
@@ -298,5 +416,5 @@ Backend Business Logic
 
 ---
 
-**Dernière mise à jour** : 2026-10-07  
-**Phase** : 2 (Développement : initialisation du projet)  
+**Dernière mise à jour** : 2026-12-04  
+**Phase** : 2 (Développement : socle technique, epic 00)  
