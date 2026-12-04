@@ -61,8 +61,15 @@
   --glass-stroke-input: #ffffff33;
   --glass-text-primary: #fff;
   --glass-text-secondary: #ffffffcc;
-  --glass-text-tertiary: #ffffffb3;
-  --glass-text-placeholder: #ffffff80;
+  /*
+   * Accessibility: the board has #ffffffb3 and #ffffff80, which give 3.95:1 and 2.83:1 in the worst case (white photo).
+   * Both are raised to #ffffffcc, the value of the secondary text: 4.6:1 on a surface in the same worst case.
+   * In a field, with a bright blue-grey pixel (110, 150, 175) standing for the lightest area of the photo
+   * (estimated by eye): 4.7:1 in a modal and 4.1:1 on the login card, whose overlay is lighter.
+   * Back to the board: put the two old values back here, nothing else changes.
+   */
+  --glass-text-tertiary: #ffffffcc;
+  --glass-text-placeholder: #ffffffcc;
   --glass-overlay-dark: #0a1a2ecc;
 
   /* Glass: radius and blur */
@@ -93,9 +100,10 @@
   /* Added: radius of the rows of a menu */
   --glass-radius-row: 8px;
 
-  /* Added: shadows (light: top bar, filters bar; marked: sidebar, table, cards; the others by element) */
+  /* Added: shadows (light: top bar, filters bar; marked: table, cards; sidebar: menu on the side; the others by element) */
   --glass-shadow-light: 0 6px 28px #00000059;
   --glass-shadow-marked: 0 14px 40px #00000066;
+  --glass-shadow-sidebar: 8px 0 40px #00000066;
   --glass-shadow-modal: 0 20px 48px #00000066;
   --glass-shadow-sheet: 0 -8px 32px #00000066;
   --glass-shadow-login: 0 12px 32px #00000055;
@@ -115,6 +123,11 @@
   --focus-ring-width: 2px;
   --focus-ring-offset: 2px;
 
+  /* Added: heights of the buttons (default, large in modals and on the login card) and of a field */
+  --button-height: 2.5rem;
+  --button-height-large: 2.75rem;
+  --control-height: 2.625rem;
+
   /* Added: images (the photo of the pages is under the overlay) */
   --bg-photo: url("/images/header-spqr-coupole.jpg");
 
@@ -125,6 +138,8 @@
   --font-size-small: 0.875rem;
   --font-size-label: 0.75rem;
   --font-size-meta: 0.6875rem;
+  /* Added: title of a modal (17px on the mockups) */
+  --font-size-modal-title: 1.0625rem;
   --line-height-body: 1.5;
   --line-height-heading: 1.2;
 

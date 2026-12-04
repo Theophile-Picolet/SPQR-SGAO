@@ -11,7 +11,11 @@ export default createJestConfig({
   setupFilesAfterEnv: ["<rootDir>/jest.setup.ts"],
   // Same alias as tsconfig.json
   moduleNameMapper: { "^@/(.*)$": "<rootDir>/src/$1" },
-  // The root layout renders <html>, which a component test cannot mount
-  collectCoverageFrom: ["src/**/*.{ts,tsx}", "!src/app/layout.tsx"],
+  // The root layout renders <html>, which a component test cannot mount; the style guide only shows the components
+  collectCoverageFrom: [
+    "src/**/*.{ts,tsx}",
+    "!src/app/layout.tsx",
+    "!src/app/styleguide/**",
+  ],
   coverageDirectory: "coverage",
 });
