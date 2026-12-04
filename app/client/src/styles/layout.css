@@ -44,6 +44,7 @@
     justify-content: space-between;
     gap: var(--spqr-space-2);
     padding-inline: var(--spqr-space-2);
+    border-radius: 0;
   }
 
   & > .app-shell__content {
@@ -67,6 +68,8 @@
     gap: var(--spqr-space-3);
     width: min(var(--layout-drawer-width), 100%);
     padding: var(--spqr-space-2);
+    border-radius: 0;
+    box-shadow: var(--glass-shadow-sidebar);
     transform: translateX(-100%);
     transition: transform 200ms ease;
     visibility: hidden;
@@ -90,10 +93,13 @@
       "sidebar topbar"
       "sidebar content";
 
+    /* The menu stays in place while a long page scrolls */
     & > .app-shell__sidebar {
-      position: static;
+      position: sticky;
+      top: 0;
       grid-area: sidebar;
       width: auto;
+      height: 100dvh;
       transform: none;
       visibility: visible;
     }
@@ -110,6 +116,204 @@
   @media (min-width: 64rem) {
     display: none;
   }
+}
+
+/* The user of the shell is shown in red, like the mockups of the desktop screens */
+.app-shell .avatar {
+  background: var(--spqr-accent);
+  color: var(--glass-text-primary);
+}
+
+/* Menu of the application (sidebar and drawer) */
+.sidebar__main {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.sidebar__logo {
+  width: 10rem;
+  height: auto;
+}
+
+.sidebar__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav-item,
+.sidebar__group-title {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.625rem;
+  color: var(--glass-text-secondary);
+  font-size: var(--font-size-small);
+
+  & > svg {
+    flex: none;
+    width: 1.0625rem;
+    height: 1.0625rem;
+  }
+}
+
+.sidebar__group-title {
+  margin: 0;
+}
+
+.nav-item {
+  text-decoration: none;
+
+  &.nav-item--active {
+    background: var(--glass-bg-strong);
+    color: var(--glass-text-primary);
+    font-weight: 600;
+  }
+
+  /* A link under a heading: indented under the text of the heading */
+  &.nav-item--sub {
+    padding: 0.5rem 0.625rem 0.5rem 2.75rem;
+  }
+}
+
+.sidebar__user {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--glass-stroke-medium);
+
+  & > .avatar {
+    --avatar-size: 2.125rem;
+  }
+}
+
+.sidebar__user-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.sidebar__user-name,
+.sidebar__user-role {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar__user-name {
+  font-size: var(--font-size-small);
+  font-weight: 600;
+}
+
+.sidebar__user-role {
+  color: var(--glass-text-secondary);
+  font-size: var(--font-size-meta);
+}
+
+/* Top bar: button of the drawer (mobile only), search, notifications, user */
+.icon-button.topbar__menu-button {
+  @media (min-width: 64rem) {
+    display: none;
+  }
+}
+
+/* The <search> element only places the field in the bar; the form is the field */
+.topbar__search-slot {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+
+  @media (min-width: 64rem) {
+    flex: 0 1 20rem;
+  }
+}
+
+.topbar__search {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  height: 2.125rem;
+  padding-inline: 0.625rem;
+  border: 1px solid var(--glass-stroke-input);
+  border-radius: var(--glass-radius-control);
+  background: var(--glass-bg-input);
+
+  & > svg {
+    flex: none;
+    width: 0.9375rem;
+    height: 0.9375rem;
+    color: var(--glass-text-secondary);
+  }
+
+  & > input {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--glass-text-primary);
+    font: inherit;
+    font-size: var(--font-size-small);
+
+    &::placeholder {
+      color: var(--glass-text-placeholder);
+      opacity: 1;
+    }
+
+    /* The ring is drawn around the whole field, not around the text */
+    &:focus-visible {
+      outline: none;
+    }
+  }
+
+  &:has(> input:focus-visible) {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+.topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--spqr-space-2);
+}
+
+.topbar__bell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  color: var(--glass-text-primary);
+
+  & > svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+
+/* Red dot: something to read */
+.topbar__dot {
+  position: absolute;
+  top: 0;
+  right: 0.0625rem;
+  width: 0.625rem;
+  height: 0.625rem;
+  border: 1.5px solid var(--spqr-night);
+  border-radius: 50%;
+  background: var(--spqr-accent);
 }
 
 /*

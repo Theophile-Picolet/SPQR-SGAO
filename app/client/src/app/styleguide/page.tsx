@@ -1,5 +1,6 @@
 import { Plus, RotateCcw, SlidersHorizontal } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import Avatar from "@/components/Avatar";
 import AvatarStack from "@/components/AvatarStack";
@@ -257,6 +258,13 @@ export default function StyleguidePage() {
             jobTitle="Chargée d'affaires"
             info="3 références · 1 demande en attente"
           />
+        </Section>
+
+        <Section title="Gabarit de page">
+          <p className="text-body">
+            Menu par rôle, barre supérieure et tiroir mobile, avec un rôle
+            simulé : <Link href="/styleguide/gabarit">ouvrir le gabarit</Link>.
+          </p>
         </Section>
 
         <Section title="Comparaison valeur actuelle / proposée">
