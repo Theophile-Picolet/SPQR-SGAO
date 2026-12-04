@@ -36,14 +36,19 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run check-types
-      - name: Unit tests with the coverage report
+      - name: Server unit tests with the coverage report
         run: npm run test:unit --workspace server -- --coverage
-      - name: Publish the coverage report
+      - name: Client unit tests with the coverage report
+        run: npm run test:unit --workspace client -- --coverage
+      - name: Publish the coverage reports
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: coverage
-          path: app/server/coverage
+          # Two paths: the artifact keeps the server/ and client/ folders
+          path: |
+            app/server/coverage
+            app/client/coverage
           retention-days: 14
 
   # Builds the images and starts the containers like `npm run docker:up`, with the schema and the test data,
