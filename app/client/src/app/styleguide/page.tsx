@@ -5,6 +5,8 @@ import Avatar from "@/components/Avatar";
 import AvatarStack from "@/components/AvatarStack";
 import Badge from "@/components/Badge";
 import Button from "@/components/Button";
+import ComparisonTable from "@/components/ComparisonTable";
+import ConsultantCard from "@/components/ConsultantCard";
 import DateField from "@/components/DateField";
 import ErrorBanner from "@/components/ErrorBanner";
 import RestrictionNote from "@/components/RestrictionNote";
@@ -13,6 +15,14 @@ import SummaryPill from "@/components/SummaryPill";
 import TabBar from "@/components/TabBar";
 import TextAreaField from "@/components/TextAreaField";
 import TextField from "@/components/TextField";
+import { classNames } from "@/helpers/classNames";
+import {
+  ConfirmDemo,
+  MenuDemo,
+  ModalDemo,
+  ReferenceCardsDemo,
+  TableDemo,
+} from "./InteractiveDemos";
 import PaginationDemo from "./PaginationDemo";
 import "@/styles/styleguide.css";
 
@@ -22,15 +32,22 @@ export const metadata: Metadata = { title: "Styleguide | SGAO" };
 function Section({
   title,
   bare = false,
+  raised = false,
   children,
 }: {
   title: string;
   bare?: boolean;
+  // The section holds a menu that opens over the next sections
+  raised?: boolean;
   children: ReactNode;
 }) {
   return (
     <section
-      className={`styleguide__section${bare ? "" : " surface surface--medium"}`}
+      className={classNames(
+        "styleguide__section",
+        !bare && "surface surface--medium",
+        raised && "styleguide__section--raised",
+      )}
     >
       <h2 className="text-h2">{title}</h2>
       {children}
@@ -217,6 +234,43 @@ export default function StyleguidePage() {
         <Section title="Pagination">
           <PaginationDemo pageCount={20} />
           <PaginationDemo pageCount={3} />
+        </Section>
+
+        <Section title="Modales">
+          <div className="styleguide__row">
+            <ModalDemo />
+            <ConfirmDemo />
+          </div>
+        </Section>
+
+        <Section title="Menu ⋯ et tags de rôle" raised>
+          <MenuDemo />
+        </Section>
+
+        <Section title="Tableau : colonne Actions et compte désactivé" raised>
+          <TableDemo />
+        </Section>
+
+        <Section title="Cartes de référence (mobile)">
+          <ReferenceCardsDemo />
+        </Section>
+
+        <Section title="Carte consultant">
+          <ConsultantCard
+            name="Marie Dubois"
+            jobTitle="Chargée d'affaires"
+            info="3 références · 1 demande en attente"
+          />
+        </Section>
+
+        <Section title="Comparaison valeur actuelle / proposée">
+          <ComparisonTable
+            label="Modifications demandées"
+            rows={[
+              { field: "Montant", current: "16 200 €", proposed: "18 500 €" },
+              { field: "Résultat", current: "En cours", proposed: "Remportée" },
+            ]}
+          />
         </Section>
       </main>
     </div>

@@ -70,7 +70,7 @@
     flex: none;
     width: 1rem;
     height: 1rem;
-    color: var(--spqr-danger-soft-icon);
+    color: var(--banner-icon, var(--spqr-danger-soft-icon));
   }
 }
 
@@ -181,5 +181,233 @@
   .tab-bar__item,
   .pagination__button {
     transition: none;
+  }
+}
+
+/* Neutral explanation (what an action will do): glass like a field, not red */
+.banner.banner--info {
+  background: var(--glass-bg-input);
+  border: 1px solid var(--glass-stroke-input);
+  color: var(--glass-text-secondary);
+  --banner-icon: var(--glass-text-secondary);
+}
+
+/* Menu "⋯": the button and the list under it, aligned on the right edge of the button */
+.menu {
+  position: relative;
+  display: inline-flex;
+}
+
+.menu__list {
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  width: max-content;
+  min-width: 15rem;
+  max-width: min(22rem, calc(100vw - 2rem));
+  padding: 0.375rem;
+  box-shadow: var(--glass-shadow-modal);
+}
+
+/* A row of the menu: icon, label, and the roles allowed on the right. The hover is .hoverable. */
+.menu__item {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+  border: 0;
+  background: transparent;
+  color: var(--glass-text-primary);
+  font: inherit;
+  font-size: var(--font-size-small);
+  text-align: left;
+  cursor: pointer;
+
+  & > svg {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    color: var(--glass-text-secondary);
+  }
+}
+
+.menu__label {
+  flex: 1;
+}
+
+.menu__tag {
+  flex: none;
+  max-width: 9rem;
+  color: var(--glass-text-tertiary);
+  font-size: var(--font-size-meta);
+  font-weight: 600;
+  text-align: right;
+}
+
+/* A hovered danger row turns red, its icon too */
+.menu__item.hoverable--danger:hover > svg,
+.menu__item.hoverable--danger:focus-visible > svg {
+  color: inherit;
+}
+
+/* Table of the administration and of the lists: a header row in glass, rows without lines */
+.data-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--font-size-small);
+  text-align: left;
+
+  & th {
+    padding: 0.75rem 0.875rem;
+    background: var(--glass-bg-medium);
+    color: var(--glass-text-tertiary);
+    font-size: var(--font-size-meta);
+    font-weight: 600;
+  }
+
+  & td {
+    padding: 0.75rem 0.875rem;
+  }
+
+  /* Actions column: 70px wide, the header and the ⋯ centred, so that the label never wraps */
+  & .data-table__actions {
+    width: 4.375rem;
+    text-align: center;
+  }
+
+  /* A disabled account: faded, except the actions (the menu stays readable to reactivate it) */
+  & .data-table__row--inactive > :not(.data-table__actions) {
+    opacity: 0.5;
+  }
+}
+
+.state-label {
+  font-size: var(--font-size-label);
+
+  &.state-label--active {
+    color: var(--spqr-status-won);
+  }
+
+  &.state-label--inactive {
+    color: var(--gray-400);
+  }
+}
+
+/* A reference on mobile: head (community, result), subject, figures, foot (team, arrow) */
+.reference-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.875rem;
+  background: var(--glass-bg-input);
+  border-radius: var(--glass-radius-surface);
+}
+
+.reference-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.reference-card__community {
+  font-size: var(--font-size-small);
+  font-weight: 600;
+}
+
+.reference-card__subject {
+  color: var(--glass-text-secondary);
+  font-size: var(--font-size-label);
+}
+
+.reference-card__meta {
+  display: flex;
+  gap: 0.75rem;
+  color: var(--glass-text-secondary);
+  font-size: var(--font-size-label);
+  font-weight: 500;
+}
+
+.reference-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.consultant-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+}
+
+.consultant-card__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.consultant-card__name {
+  font-size: var(--font-size-small);
+  font-weight: 600;
+}
+
+.consultant-card__role {
+  color: var(--glass-text-secondary);
+  font-size: var(--font-size-label);
+}
+
+.consultant-card__info {
+  color: var(--glass-text-tertiary);
+  font-size: var(--font-size-meta);
+}
+
+/* Current and proposed value of a request: each changed line highlighted, the new value in bold white */
+.comparison {
+  padding: 0.75rem;
+  background: var(--glass-bg-input);
+  border-radius: var(--glass-radius-control);
+}
+
+.comparison__table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 0.5rem;
+  font-size: var(--font-size-label);
+  text-align: left;
+
+  & thead th {
+    padding: 0 0.5rem;
+    color: var(--glass-text-tertiary);
+    font-size: var(--font-size-meta);
+    font-weight: 600;
+  }
+
+  & tbody th,
+  & tbody td {
+    padding: 0.375rem 0.5rem;
+    background: var(--glass-highlight-bg);
+    color: var(--glass-text-tertiary);
+    font-weight: 400;
+  }
+
+  & tbody th {
+    border-radius: var(--glass-radius-control) 0 0 var(--glass-radius-control);
+    color: var(--glass-text-secondary);
+  }
+
+  & tbody td:last-child {
+    border-radius: 0 var(--glass-radius-control) var(--glass-radius-control) 0;
+  }
+
+  & tbody td.comparison__proposed {
+    color: var(--glass-hover-text);
+    font-weight: 700;
   }
 }
