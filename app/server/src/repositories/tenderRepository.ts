@@ -1,0 +1,114 @@
+import Pg from "../config/client";
+
+export type Tender = {
+  id: number;
+  divisionLabel: string | null;
+  communityLabel: string | null;
+  subjectLabel: string | null;
+  consultationLabel: string;
+  consultationDetail: string | null;
+  sendDate: string;
+  returnDate: string | null;
+  result: string | null;
+  amount: string | null;
+};
+
+export type TenderDetail = {
+  id: number;
+  divisionId: number | null;
+  divisionLabel: string | null;
+  communityId: number | null;
+  communityLabel: string | null;
+  subjectId: number | null;
+  subjectLabel: string | null;
+  consultationId: number;
+  consultationLabel: string;
+  consultationDetail: string | null;
+  sendDate: string;
+  returnDate: string | null;
+  quotePrice: string | null;
+  result: string | null;
+  pricePosition: string | null;
+  techPosition: string | null;
+  note: string | null;
+  winPrice: string | null;
+  winnerName: string | null;
+  discount: string | null;
+  finalAmount: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+class TenderRepository {
+  async countActive(): Promise<number> {
+    const { rows } = await Pg.query<{ total: number }>(
+      "SELECT COUNT(*)::int AS total FROM tenders WHERE is_active = TRUE",
+    );
+    return rows[0]?.total ?? 0;
+  }
+
+  // Dates are cast to text so that pg does not convert them to JS dates (timezone shift in JSON)
+  async readActivePage(limit: number, offset: number): Promise<Tender[]> {
+    const { rows } = await Pg.query<Tender>(
+      `SELECT t.id,
+              d.label AS "divisionLabel",
+              c.label AS "communityLabel",
+              s.label AS "subjectLabel",
+              k.label AS "consultationLabel",
+              t.consultation_detail AS "consultationDetail",
+              t.send_date::text AS "sendDate",
+              t.return_date::text AS "returnDate",
+              t.result,
+              COALESCE(t.final_amount, t.quote_price) AS amount
+         FROM tenders t
+         LEFT JOIN divisions d ON d.id = t.division_id
+         LEFT JOIN communities c ON c.id = t.community_id
+         LEFT JOIN subjects s ON s.id = t.subject_id
+         LEFT JOIN consultations k ON k.id = t.consultation_id
+        WHERE t.is_active = TRUE
+        ORDER BY t.created_at DESC, t.id DESC
+        LIMIT $1 OFFSET $2`,
+      [limit, offset],
+    );
+    return rows;
+  }
+
+  // creator_id, updated_by and is_active stay internal. null when absent or deactivated (RG11)
+  async readActiveById(id: number): Promise<TenderDetail | null> {
+    const { rows } = await Pg.query<TenderDetail>(
+      `SELECT t.id,
+              t.division_id AS "divisionId",
+              d.label AS "divisionLabel",
+              t.community_id AS "communityId",
+              c.label AS "communityLabel",
+              t.subject_id AS "subjectId",
+              s.label AS "subjectLabel",
+              t.consultation_id AS "consultationId",
+              k.label AS "consultationLabel",
+              t.consultation_detail AS "consultationDetail",
+              t.send_date::text AS "sendDate",
+              t.return_date::text AS "returnDate",
+              t.quote_price AS "quotePrice",
+              t.result,
+              t.price_position AS "pricePosition",
+              t.tech_position AS "techPosition",
+              t.note,
+              t.win_price AS "winPrice",
+              t.winner_name AS "winnerName",
+              t.discount,
+              t.final_amount AS "finalAmount",
+              t.created_at AS "createdAt",
+              t.updated_at AS "updatedAt"
+         FROM tenders t
+         LEFT JOIN divisions d ON d.id = t.division_id
+         LEFT JOIN communities c ON c.id = t.community_id
+         LEFT JOIN subjects s ON s.id = t.subject_id
+         LEFT JOIN consultations k ON k.id = t.consultation_id
+        WHERE t.id = $1 AND t.is_active = TRUE`,
+      [id],
+    );
+    return rows[0] ?? null;
+  }
+}
+
+export default new TenderRepository();
