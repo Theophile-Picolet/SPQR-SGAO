@@ -8,9 +8,9 @@ const baseUrl =
 // 19 tenders in test-data.sql, one of them is deactivated
 const ACTIVE_REFERENCES = 18;
 
-describe("GET /api/tenders", () => {
+describe("GET /api/references", () => {
   it("répond 200 avec la première page des références actives, 10 par page", async () => {
-    const response = await request(baseUrl).get("/api/tenders");
+    const response = await request(baseUrl).get("/api/references");
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual({
@@ -39,7 +39,7 @@ describe("GET /api/tenders", () => {
   });
 
   it("renvoie la page demandée, les 8 dernières références", async () => {
-    const response = await request(baseUrl).get("/api/tenders?page=2");
+    const response = await request(baseUrl).get("/api/references?page=2");
 
     expect(response.status).toBe(200);
     expect(response.body).toMatchObject({
@@ -52,9 +52,9 @@ describe("GET /api/tenders", () => {
   });
 });
 
-describe("GET /api/tenders/:id", () => {
+describe("GET /api/references/:id", () => {
   it("répond 200 avec toutes les informations de la référence", async () => {
-    const response = await request(baseUrl).get("/api/tenders/1");
+    const response = await request(baseUrl).get("/api/references/1");
 
     expect(response.status).toBe(200);
     expect(response.body).toMatchObject({
@@ -78,14 +78,30 @@ describe("GET /api/tenders/:id", () => {
 
   // The 19th row of test-data.sql is the deactivated one
   it("répond 404 pour une référence désactivée", async () => {
-    const response = await request(baseUrl).get("/api/tenders/19");
+    const response = await request(baseUrl).get("/api/references/19");
 
     expect(response.status).toBe(404);
   });
 
   it.each(["9999", "abc"])("répond 404 pour l'identifiant %s", async (id) => {
-    const response = await request(baseUrl).get(`/api/tenders/${id}`);
+    const response = await request(baseUrl).get(`/api/references/${id}`);
 
     expect(response.status).toBe(404);
+  });
+});
+
+describe("GET /api/references/kpi", () => {
+  // 18 active tenders: 4 won, 5 lost, 6 in progress and 3 on hold (not counted by the card).
+  // The deactivated one (lost) is not counted.
+  it("répond 200 avec le total et le nombre de références actives par résultat", async () => {
+    const response = await request(baseUrl).get("/api/references/kpi");
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({
+      total: ACTIVE_REFERENCES,
+      won: 4,
+      lost: 5,
+      inProgress: 6,
+    });
   });
 });

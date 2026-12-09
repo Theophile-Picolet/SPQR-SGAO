@@ -39,6 +39,13 @@ export type TenderDetail = {
   updatedAt: Date;
 };
 
+export type TenderKpi = {
+  total: number;
+  won: number;
+  lost: number;
+  inProgress: number;
+};
+
 class TenderRepository {
   async countActive(): Promise<number> {
     const { rows } = await Pg.query<{ total: number }>(
@@ -108,6 +115,19 @@ class TenderRepository {
       [id],
     );
     return rows[0] ?? null;
+  }
+
+  // An aggregate without GROUP BY always returns one row
+  async readKpi(): Promise<TenderKpi> {
+    const { rows } = await Pg.query<TenderKpi>(
+      `SELECT COUNT(*)::int AS total,
+              COUNT(*) FILTER (WHERE result = 'Remportée')::int AS won,
+              COUNT(*) FILTER (WHERE result = 'Perdue')::int AS lost,
+              COUNT(*) FILTER (WHERE result = 'En cours')::int AS "inProgress"
+         FROM tenders
+        WHERE is_active = TRUE`,
+    );
+    return rows[0] as TenderKpi;
   }
 }
 

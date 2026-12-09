@@ -17,8 +17,9 @@ async function router(app: FastifyInstance) {
   app.get("/api/divisions", divisionController.browse);
 
   // Tenders (the "references" of the users)
-  app.get("/api/tenders", tenderController.browse);
-  app.get("/api/tenders/:id", tenderController.read);
+  app.get("/api/references/kpi", tenderController.kpi);
+  app.get("/api/references", tenderController.browse);
+  app.get("/api/references/:id", tenderController.read);
 }
 
 /* ************************************************************************* */
