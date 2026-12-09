@@ -8,9 +8,9 @@ const baseUrl =
 // 19 tenders in test-data.sql, one of them is deactivated
 const ACTIVE_REFERENCES = 18;
 
-describe("GET /api/references", () => {
+describe("GET /api/tenders", () => {
   it("répond 200 avec la première page des références actives, 10 par page", async () => {
-    const response = await request(baseUrl).get("/api/references");
+    const response = await request(baseUrl).get("/api/tenders");
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual({
@@ -39,7 +39,7 @@ describe("GET /api/references", () => {
   });
 
   it("renvoie la page demandée, les 8 dernières références", async () => {
-    const response = await request(baseUrl).get("/api/references?page=2");
+    const response = await request(baseUrl).get("/api/tenders?page=2");
 
     expect(response.status).toBe(200);
     expect(response.body).toMatchObject({
@@ -49,5 +49,43 @@ describe("GET /api/references", () => {
       totalPages: 2,
     });
     expect(response.body.data).toHaveLength(ACTIVE_REFERENCES - 10);
+  });
+});
+
+describe("GET /api/tenders/:id", () => {
+  it("répond 200 avec toutes les informations de la référence", async () => {
+    const response = await request(baseUrl).get("/api/tenders/1");
+
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({
+      id: 1,
+      divisionLabel: "Finances",
+      communityLabel: "Commune de Brumelin",
+      consultationLabel: "Doubletrade",
+      sendDate: "2025-02-10",
+      returnDate: "2025-03-21",
+      quotePrice: "18500.00",
+      result: "Remportée",
+      winnerName: "SPQR",
+      discount: "5.00",
+      finalAmount: "17575.00",
+    });
+    expect(response.body.divisionId).toEqual(expect.any(Number));
+    expect(response.body).not.toHaveProperty("creator_id");
+    expect(response.body).not.toHaveProperty("creatorId");
+    expect(response.body).not.toHaveProperty("isActive");
+  });
+
+  // The 19th row of test-data.sql is the deactivated one
+  it("répond 404 pour une référence désactivée", async () => {
+    const response = await request(baseUrl).get("/api/tenders/19");
+
+    expect(response.status).toBe(404);
+  });
+
+  it.each(["9999", "abc"])("répond 404 pour l'identifiant %s", async (id) => {
+    const response = await request(baseUrl).get(`/api/tenders/${id}`);
+
+    expect(response.status).toBe(404);
   });
 });

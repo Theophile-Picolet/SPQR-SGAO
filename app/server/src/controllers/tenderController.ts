@@ -30,3 +30,21 @@ export async function browse(
       .send({ message: "Une erreur interne est survenue." });
   }
 }
+
+// GET /api/tenders/:id: the full tender. 404 when it does not exist, is deactivated or the id
+// is not an integer (RG11).
+export async function read(req: fq<{ Params: { id: string } }>, res: fp) {
+  try {
+    const id = Number(req.params.id);
+    const tender = Number.isInteger(id) ? await tR.readActiveById(id) : null;
+    if (!tender) {
+      return res.status(404).send({ message: "Référence introuvable." });
+    }
+    return res.send(tender);
+  } catch (error) {
+    req.log.error(error, "Read tender failed");
+    return res
+      .status(500)
+      .send({ message: "Une erreur interne est survenue." });
+  }
+}
