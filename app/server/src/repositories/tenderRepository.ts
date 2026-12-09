@@ -10,7 +10,7 @@ export type Tender = {
   sendDate: string;
   returnDate: string | null;
   result: string | null;
-  amount: number | null;
+  amount: string | null;
 };
 
 class TenderRepository {
@@ -21,7 +21,7 @@ class TenderRepository {
     return rows[0]?.total ?? 0;
   }
 
-  // Dates are cast to text (no timezone shift in JSON), the amount to float (pg returns DECIMAL as a string)
+  // Dates are cast to text so that pg does not convert them to JS dates (timezone shift in JSON)
   async readActivePage(limit: number, offset: number): Promise<Tender[]> {
     const { rows } = await Pg.query<Tender>(
       `SELECT t.id,
@@ -33,7 +33,7 @@ class TenderRepository {
               t.send_date::text AS "sendDate",
               t.return_date::text AS "returnDate",
               t.result,
-              COALESCE(t.final_amount, t.quote_price)::float AS amount
+              COALESCE(t.final_amount, t.quote_price) AS amount
          FROM tenders t
          LEFT JOIN divisions d ON d.id = t.division_id
          LEFT JOIN communities c ON c.id = t.community_id
