@@ -1,4 +1,4 @@
-import type { FastifyReply as fp, FastifyRequest as fq } from "fastify";
+import type { FastifyReply as fRp, FastifyRequest as fRq } from "fastify";
 import tR from "../repositories/tenderRepository";
 
 const limit = 10;
@@ -6,8 +6,8 @@ const limit = 10;
 // GET /api/references?page=n: one page of active tenders (page 1 if missing or invalid).
 // The reply never carries the error: the detail (host, port, user) stays in the logs.
 export async function browse(
-  req: fq<{ Querystring: { page?: string } }>,
-  res: fp,
+  req: fRq<{ Querystring: { page?: string } }>,
+  res: fRp,
 ) {
   try {
     const page = Number(req.query.page) || 1;
@@ -31,9 +31,9 @@ export async function browse(
   }
 }
 
-// GET /api/tenders/:id: the full tender. 404 when it does not exist, is deactivated or the id
+// GET /api/references/:id: the full tender. 404 when it does not exist, is deactivated or the id
 // is not an integer (RG11).
-export async function read(req: fq<{ Params: { id: string } }>, res: fp) {
+export async function read(req: fRq<{ Params: { id: string } }>, res: fRp) {
   try {
     const id = Number(req.params.id);
     const tender = Number.isInteger(id) ? await tR.readActiveById(id) : null;
@@ -43,6 +43,18 @@ export async function read(req: fq<{ Params: { id: string } }>, res: fp) {
     return res.send(tender);
   } catch (error) {
     req.log.error(error, "Read tender failed");
+    return res
+      .status(500)
+      .send({ message: "Une erreur interne est survenue." });
+  }
+}
+
+// GET /api/references/kpi: total of the active tenders and count by result (RG11).
+export async function kpi(req: fRq, res: fRp) {
+  try {
+    return res.send(await tR.readKpi());
+  } catch (error) {
+    req.log.error(error, "Read kpi failed");
     return res
       .status(500)
       .send({ message: "Une erreur interne est survenue." });

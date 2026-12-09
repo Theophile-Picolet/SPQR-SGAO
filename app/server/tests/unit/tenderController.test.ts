@@ -1,5 +1,5 @@
 import Fastify from "fastify";
-import { browse, read } from "../../src/controllers/tenderController";
+import { browse, kpi, read } from "../../src/controllers/tenderController";
 import type { TenderDetail } from "../../src/repositories/tenderRepository";
 import tenderRepository from "../../src/repositories/tenderRepository";
 
@@ -8,11 +8,13 @@ jest.mock("../../src/repositories/tenderRepository");
 const mockedCount = jest.mocked(tenderRepository.countActive);
 const mockedReadPage = jest.mocked(tenderRepository.readActivePage);
 const mockedReadActiveById = jest.mocked(tenderRepository.readActiveById);
+const mockedReadKpi = jest.mocked(tenderRepository.readKpi);
 
 function build() {
   const app = Fastify();
-  app.get("/api/tenders", browse);
-  app.get("/api/tenders/:id", read);
+  app.get("/api/references/kpi", kpi);
+  app.get("/api/references", browse);
+  app.get("/api/references/:id", read);
   return app;
 }
 
@@ -27,7 +29,7 @@ describe("tenderController.browse", () => {
 
     const response = await build().inject({
       method: "GET",
-      url: "/api/tenders?page=3",
+      url: "/api/references?page=3",
     });
 
     expect(mockedReadPage).toHaveBeenCalledWith(10, 20);
@@ -42,9 +44,9 @@ describe("tenderController.browse", () => {
   });
 
   it.each([
-    ["absente", "/api/tenders"],
-    ["nulle", "/api/tenders?page=0"],
-    ["non numérique", "/api/tenders?page=abc"],
+    ["absente", "/api/references"],
+    ["nulle", "/api/references?page=0"],
+    ["non numérique", "/api/references?page=abc"],
   ])("renvoie la page 1 quand la page est %s", async (_label, url) => {
     mockedCount.mockResolvedValue(0);
     mockedReadPage.mockResolvedValue([]);
@@ -62,7 +64,7 @@ describe("tenderController.browse", () => {
 
     const response = await build().inject({
       method: "GET",
-      url: "/api/tenders",
+      url: "/api/references",
     });
 
     expect(response.statusCode).toBe(500);
@@ -105,7 +107,7 @@ describe("tenderController.read", () => {
 
     const response = await build().inject({
       method: "GET",
-      url: "/api/tenders/1",
+      url: "/api/references/1",
     });
 
     expect(mockedReadActiveById).toHaveBeenCalledWith(1);
@@ -118,7 +120,7 @@ describe("tenderController.read", () => {
 
     const response = await build().inject({
       method: "GET",
-      url: "/api/tenders/999",
+      url: "/api/references/999",
     });
 
     expect(response.statusCode).toBe(404);
@@ -130,7 +132,7 @@ describe("tenderController.read", () => {
     async (id) => {
       const response = await build().inject({
         method: "GET",
-        url: `/api/tenders/${id}`,
+        url: `/api/references/${id}`,
       });
 
       expect(response.statusCode).toBe(404);
@@ -144,7 +146,38 @@ describe("tenderController.read", () => {
 
     const response = await build().inject({
       method: "GET",
-      url: "/api/tenders/1",
+      url: "/api/references/1",
+    });
+
+    expect(response.statusCode).toBe(500);
+    expect(response.json()).toEqual({
+      message: "Une erreur interne est survenue.",
+    });
+    expect(response.body).not.toContain(message);
+  });
+});
+
+describe("tenderController.kpi", () => {
+  it("répond 200 avec le total et le nombre de références par résultat", async () => {
+    const counts = { total: 18, won: 4, lost: 5, inProgress: 6 };
+    mockedReadKpi.mockResolvedValue(counts);
+
+    const response = await build().inject({
+      method: "GET",
+      url: "/api/references/kpi",
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual(counts);
+  });
+
+  it("répond 500 sans détail technique", async () => {
+    const message = "connect ECONNREFUSED 127.0.0.1:5432";
+    mockedReadKpi.mockRejectedValue(new Error(message));
+
+    const response = await build().inject({
+      method: "GET",
+      url: "/api/references/kpi",
     });
 
     expect(response.statusCode).toBe(500);
