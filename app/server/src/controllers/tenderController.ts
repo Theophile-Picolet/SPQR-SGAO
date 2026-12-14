@@ -10,7 +10,8 @@ export async function browse(
   res: fRp,
 ) {
   try {
-    const page = Number(req.query.page) || 1;
+    const n = Number(req.query.page);
+    const page = n > 0 ? n : 1;
     const offset = (page - 1) * limit;
     const [total, data] = await Promise.all([
       tR.countActive(),
