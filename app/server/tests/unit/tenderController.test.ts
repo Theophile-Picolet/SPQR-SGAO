@@ -46,6 +46,7 @@ describe("tenderController.browse", () => {
   it.each([
     ["absente", "/api/references"],
     ["nulle", "/api/references?page=0"],
+    ["négative", "/api/references?page=-1"],
     ["non numérique", "/api/references?page=abc"],
   ])("renvoie la page 1 quand la page est %s", async (_label, url) => {
     mockedCount.mockResolvedValue(0);
