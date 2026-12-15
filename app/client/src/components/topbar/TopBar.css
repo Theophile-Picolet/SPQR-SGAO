@@ -1,0 +1,154 @@
+/* Barre du haut, en mobile first : mobile et tablette (maquette 02 mobile), puis desktop à partir de 1024px.
+   Les valeurs sans variable dans la maquette sont écrites telles quelles. */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: var(--spqr-space-2) var(--spqr-space-2) 14px;
+  background: var(--glass-bg-light);
+  border-bottom: 1px solid var(--glass-stroke-medium);
+  box-shadow: 0 6px 28px #00000059;
+  color: var(--glass-text-primary);
+  font-family: var(--spqr-font);
+
+  @media (min-width: 1024px) {
+    gap: var(--spqr-space-2);
+    padding: var(--spqr-space-2);
+  }
+}
+
+.topbar__menu {
+  display: flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--glass-text-primary);
+  cursor: pointer;
+
+  & > svg {
+    width: 22px;
+    height: 22px;
+
+    @media (min-width: 1024px) {
+      width: 20px;
+      height: 20px;
+    }
+  }
+}
+
+/* Icône « menu » sur mobile et tablette, « panel-left » sur desktop */
+.topbar__icon-desktop {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .topbar__icon-mobile {
+    display: none;
+  }
+
+  .topbar__icon-desktop {
+    display: block;
+  }
+}
+
+.topbar__search {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 34px;
+  padding: 0 10px;
+  background: var(--glass-bg-input);
+  border: 1px solid var(--glass-stroke-input);
+  border-radius: var(--glass-radius-control);
+
+  @media (min-width: 1024px) {
+    flex: none;
+    gap: var(--spqr-space-1);
+    width: 320px;
+    height: 36px;
+    padding: 0 12px;
+  }
+
+  & > svg {
+    flex: none;
+    width: 15px;
+    height: 15px;
+    color: #ffffff99;
+  }
+
+  & > input {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--glass-text-primary);
+    font: inherit;
+    font-size: 13px;
+
+    &::placeholder {
+      color: var(--glass-text-placeholder);
+    }
+  }
+}
+
+.topbar__right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  @media (min-width: 1024px) {
+    gap: var(--spqr-space-2);
+  }
+}
+
+.topbar__bell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+
+  & > svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.topbar__dot {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid #0a1a2e;
+  border-radius: 50%;
+  background: var(--spqr-accent);
+}
+
+/* Avatar bleu de 30px sur mobile et tablette, rouge de 32px sur desktop */
+.topbar__avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--spqr-primary);
+  color: var(--white);
+  font-size: 11px;
+  font-weight: 600;
+
+  @media (min-width: 1024px) {
+    width: 32px;
+    height: 32px;
+    background: var(--spqr-accent);
+    font-size: 12px;
+  }
+}

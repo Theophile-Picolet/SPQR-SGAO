@@ -1,8 +1,7 @@
 import { isAxiosError } from "axios";
 
-// Called after each failed request: true = try again after a delay, false = show the error.
-// failureCount is 0 for the first retry. By default TanStack Query tries again 3 times for any error.
-// 401 (not logged in) and 403 (forbidden) are answers of the API, not breakdowns: trying again would not change them.
+// Appelée après chaque requête échouée : true = réessayer après un délai, false = afficher l'erreur.
+// 401 et 403 sont des réponses de l'API, pas des pannes : réessayer n'y changerait rien.
 export function retryPolicy(failureCount: number, error: Error): boolean {
   if (isAxiosError(error) && error.response) {
     const status = error.response.status;

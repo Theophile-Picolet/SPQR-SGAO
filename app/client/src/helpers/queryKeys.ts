@@ -1,6 +1,5 @@
-// TanStack Query keys, named like the backend domains ("account" = the logged-in user, GET /api/auth/account).
-// Start every key of a domain with its name, e.g. [...queryKeys.tender, "list", filters],
-// so that invalidateQueries({ queryKey: queryKeys.tender }) refreshes the whole domain.
+// Clés TanStack Query, nommées comme les domaines du back (« account » = l'utilisateur connecté).
+// Toute clé d'un domaine commence par son nom, pour qu'invalidateQueries rafraîchisse le domaine entier.
 export const queryKeys = {
   account: ["account"],
   tender: ["tender"],

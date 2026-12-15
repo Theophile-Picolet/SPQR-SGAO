@@ -1,4 +1,90 @@
-/* Base styles: reset, typography, focus. The tokens and the reusable objects are in designToken.css, the layout in layout.css. */
+/* Variables de la maquette (wireframe.pen), une propriété CSS par variable, sous le même nom. */
+
+/* Police Inter hébergée en local (public/fonts), utilisée par --spqr-font */
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/inter-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  /* Neutres */
+  --gray-100: #f5f5f5;
+  --gray-200: #e0e0e0;
+  --gray-300: #ccc;
+  --gray-400: #aaa;
+  --gray-900: #111;
+  --white: #fff;
+  --black: #000;
+
+  /* Palette SPQR */
+  --spqr-primary: #1e3a5f;
+  --spqr-accent: #d63031;
+  --spqr-secondary: #6c757d;
+  --spqr-bg: #fff;
+  --spqr-bg-light: #f8f9fa;
+  --spqr-border: #e9ecef;
+  --spqr-text-primary: #1e3a5f;
+  --spqr-text-secondary: #6c757d;
+
+  /* Résultats des appels d'offres */
+  --spqr-status-won: #27ae60;
+  --spqr-status-lost: #c0392b;
+  --spqr-status-progress: #e67e22;
+  --spqr-status-hold: #95a5a6;
+
+  /* Danger */
+  --spqr-danger-hover: #ff5a5a;
+  --spqr-danger-hover-bg: #ff5a5a24;
+  --spqr-danger-soft-bg: #e5393526;
+  --spqr-danger-soft-stroke: #e53935;
+  --spqr-danger-soft-text: #ffb4b4;
+  --spqr-danger-soft-icon: #ff6b6b;
+
+  /* Espacements, arrondi et police */
+  --spqr-space-1: 0.5rem;
+  --spqr-space-2: 1rem;
+  --spqr-space-3: 1.5rem;
+  --spqr-space-4: 2rem;
+  --spqr-radius: 0.375rem;
+  --spqr-font:
+    "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Verre : fonds, contours et textes */
+  --glass-bg-strong: #ffffff26;
+  --glass-bg-medium: #ffffff14;
+  --glass-bg-light: #ffffff0d;
+  --glass-bg-input: #ffffff1a;
+  --glass-stroke-strong: #ffffff40;
+  --glass-stroke-medium: #ffffff29;
+  --glass-stroke-input: #ffffff33;
+  --glass-text-primary: #fff;
+  --glass-text-secondary: #ffffffcc;
+  --glass-text-tertiary: #ffffffb3;
+  --glass-text-placeholder: #ffffff80;
+  --glass-overlay-dark: #0a1a2ecc;
+
+  /* Verre : survol et mise en avant */
+  --glass-hover-bg: #ffffff1f;
+  --glass-hover-text: #fff;
+  --glass-highlight-bg: #ffffff14;
+
+  /* Verre : arrondis et flous */
+  --glass-radius-surface: 14px;
+  --glass-radius-control: 6px;
+  --glass-radius-pill: 20px;
+  --glass-blur-strong: 24px;
+  --glass-blur-medium: 20px;
+  --glass-blur-soft: 16px;
+}
+
+/* Remise à zéro commune à toute l'application : comme dans la maquette, le padding et la bordure
+   sont compris dans les largeurs, et les marges par défaut du navigateur sont retirées. */
 *,
 *::before,
 *::after {
@@ -7,14 +93,9 @@
 
 body {
   margin: 0;
-  background-color: var(--spqr-night);
-  color: var(--glass-text-primary);
   font-family: var(--spqr-font);
-  font-size: var(--font-size-body);
-  line-height: var(--line-height-body);
 }
 
-/* Spacing between blocks is set by the layout (gap), not by the default margins of the browser */
 h1,
 h2,
 h3,
@@ -25,18 +106,14 @@ p {
   margin: 0;
 }
 
-/* Visible keyboard focus on every interactive element */
-:focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring-color);
-  outline-offset: var(--focus-ring-offset);
+button,
+input,
+select,
+textarea {
+  font: inherit;
 }
 
-.home {
-  padding: 3rem 1.5rem;
-
-  & h1 {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
+a {
+  color: inherit;
+  text-decoration: none;
 }

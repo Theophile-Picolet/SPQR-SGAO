@@ -1,0 +1,126 @@
+/* Menu de gauche, en mobile first : tiroir de 300px sur mobile et tablette (maquettes 23), colonne de 240px sur desktop (maquette 02).
+   Les valeurs sans variable dans la maquette sont écrites telles quelles. */
+
+.navbar {
+  /* Mobile et tablette : le tiroir reste fermé tant que le bouton menu n'est pas branché */
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--spqr-space-3);
+  width: 300px;
+  padding: var(--spqr-space-2);
+  background: var(--glass-bg-medium);
+  border-right: 1px solid var(--glass-stroke-medium);
+  backdrop-filter: blur(var(--glass-blur-medium));
+  box-shadow: 8px 0 40px #00000066;
+  color: var(--glass-text-primary);
+  font-family: var(--spqr-font);
+
+  @media (min-width: 1024px) {
+    display: flex;
+    flex: none;
+    width: 240px;
+  }
+}
+
+.navbar__group {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.navbar__logo {
+  width: 160px;
+  height: 48px;
+  padding: 4px 6px;
+  object-fit: contain;
+}
+
+.navbar__list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.navbar__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 8px;
+  color: #ffffff99;
+  font-size: 13px;
+  text-decoration: none;
+
+  & > svg {
+    width: 17px;
+    height: 17px;
+  }
+}
+
+.navbar__item--active {
+  background: var(--glass-bg-strong);
+  color: var(--glass-text-primary);
+  font-weight: 600;
+}
+
+.navbar__user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--glass-stroke-medium);
+}
+
+.navbar__avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--spqr-accent);
+  color: var(--white);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.navbar__user-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.navbar__user-name,
+.navbar__user-role {
+  margin: 0;
+}
+
+.navbar__user-name {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.navbar__user-role {
+  color: #ffffff99;
+  font-size: 11px;
+}
+
+.navbar__logout {
+  display: flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #ffffff99;
+  cursor: pointer;
+
+  & > svg {
+    width: 16px;
+    height: 16px;
+  }
+}
