@@ -30,7 +30,7 @@ import cors from "@fastify/cors";
 
 // Origines autorisées à appeler l'API (liste séparée par des virgules, vérifiée au démarrage par checkEnv).
 // Si la variable manque, aucune origine n'est autorisée.
-const allowedOrigins = process.env.CLIENT_URL;
+const allowedOrigins = process.env.ALLOWED_ORIGINS;
 
 app.register(cors, {
   origin: allowedOrigins

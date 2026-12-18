@@ -6,7 +6,7 @@ const required = [
   "DB_USER",
   "DB_PASSWORD",
   "DB_NAME",
-  "CLIENT_URL",
+  "ALLOWED_ORIGINS",
   "APP_SECRET",
 ];
 
