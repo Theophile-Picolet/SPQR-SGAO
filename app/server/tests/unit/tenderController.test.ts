@@ -1,6 +1,7 @@
 import Fastify from "fastify";
 import { browse, kpi, read } from "../../src/controllers/tenderController";
 import errorHandler from "../../src/middlewares/errorHandler";
+import * as tenderSchema from "../../src/middlewares/schemas/tenderSchema";
 import type { TenderDetail } from "../../src/repositories/tenderRepository";
 import tenderRepository from "../../src/repositories/tenderRepository";
 
@@ -15,10 +16,24 @@ function build() {
   const app = Fastify();
   app.setErrorHandler(errorHandler);
   app.get("/api/references/kpi", kpi);
-  app.get("/api/references", browse);
-  app.get("/api/references/:id", read);
+  app.get<{ Querystring: tenderSchema.TenderListQuery }>(
+    "/api/references",
+    { preValidation: tenderSchema.validateTenderFilters },
+    browse,
+  );
+  app.get<{ Params: { id: string } }>("/api/references/:id", read);
   return app;
 }
+
+// Ce que reçoit le dépôt quand aucun filtre n'est donné
+const noFilters = {
+  divisionId: null,
+  communityId: null,
+  year: null,
+  minAmount: null,
+  maxAmount: null,
+  result: null,
+};
 
 afterEach(() => {
   jest.resetAllMocks();
@@ -34,7 +49,7 @@ describe("tenderController.browse", () => {
       url: "/api/references?page=3",
     });
 
-    expect(mockedReadPage).toHaveBeenCalledWith(10, 20);
+    expect(mockedReadPage).toHaveBeenCalledWith(noFilters, 10, 20);
     expect(response.statusCode).toBe(200);
     expect(response.json()).toEqual({
       data: [],
@@ -56,7 +71,7 @@ describe("tenderController.browse", () => {
 
     const response = await build().inject({ method: "GET", url });
 
-    expect(mockedReadPage).toHaveBeenCalledWith(10, 0);
+    expect(mockedReadPage).toHaveBeenCalledWith(noFilters, 10, 0);
     expect(response.json()).toMatchObject({ page: 1, totalPages: 0 });
   });
 
@@ -77,6 +92,89 @@ describe("tenderController.browse", () => {
       message: "Une erreur interne est survenue.",
     });
     expect(response.body).not.toContain(message);
+  });
+});
+
+describe("tenderSchema.validateTenderFilters", () => {
+  it("convertit les filtres en nombres et les passe au comptage et à la liste", async () => {
+    mockedCount.mockResolvedValue(12);
+    mockedReadPage.mockResolvedValue([]);
+
+    const response = await build().inject({
+      method: "GET",
+      url: "/api/references?page=2&divisionId=3&communityId=4&year=2024&minAmount=1000&maxAmount=50000.5&result=Perdue",
+    });
+
+    const filters = {
+      divisionId: 3,
+      communityId: 4,
+      year: 2024,
+      minAmount: 1000,
+      maxAmount: 50000.5,
+      result: "Perdue",
+    };
+    expect(response.statusCode).toBe(200);
+    expect(mockedCount).toHaveBeenCalledWith(filters);
+    expect(mockedReadPage).toHaveBeenCalledWith(filters, 10, 10);
+    expect(response.json()).toMatchObject({
+      page: 2,
+      total: 12,
+      totalPages: 2,
+    });
+  });
+
+  it("accepte un résultat avec espace et accent", async () => {
+    mockedCount.mockResolvedValue(0);
+    mockedReadPage.mockResolvedValue([]);
+
+    const response = await build().inject({
+      method: "GET",
+      url: `/api/references?result=${encodeURIComponent("En suspens")}`,
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(mockedCount).toHaveBeenCalledWith({
+      ...noFilters,
+      result: "En suspens",
+    });
+  });
+
+  it.each([
+    ["divisionId=abc", "Division : identifiant invalide."],
+    ["divisionId=0", "Division : identifiant invalide."],
+    ["communityId=1.5", "Collectivité : identifiant invalide."],
+    ["year=24", "Année : format invalide."],
+    ["year=deux-mille", "Année : format invalide."],
+    ["minAmount=-1", "Montant minimum : doit être positif."],
+    ["maxAmount=abc", "Montant maximum : format invalide."],
+    [
+      "minAmount=50000&maxAmount=1000",
+      "Montant maximum : doit être supérieur ou égal au montant minimum.",
+    ],
+    ["result=Gagnée", "Résultat : valeur invalide."],
+    ["tri=montant", "Paramètre non autorisé."],
+  ])("répond 400 pour %s, sans lire la base", async (query, message) => {
+    const response = await build().inject({
+      method: "GET",
+      url: `/api/references?${query}`,
+    });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toEqual({ message });
+    expect(mockedCount).not.toHaveBeenCalled();
+    expect(mockedReadPage).not.toHaveBeenCalled();
+  });
+
+  it("renvoie tous les messages quand plusieurs filtres sont invalides", async () => {
+    const response = await build().inject({
+      method: "GET",
+      url: "/api/references?year=24&result=Gagnée",
+    });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toEqual({
+      message: "Année : format invalide. Résultat : valeur invalide.",
+    });
   });
 });
 

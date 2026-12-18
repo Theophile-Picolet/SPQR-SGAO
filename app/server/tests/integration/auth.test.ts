@@ -1,15 +1,12 @@
 import request from "supertest";
 import { compose } from "../helpers/compose";
+import { consultant, loginCookie } from "../helpers/session";
 
 // Tests sur les vrais conteneurs (npm run docker:up), avec les comptes de database/test-data.sql
 const baseUrl =
   process.env.TEST_API_URL ??
   `http://127.0.0.1:${process.env.APP_PORT ?? "3001"}`;
 
-const consultant = {
-  email: "consultant@example.com",
-  password: "Y!wYD@5kQM2SSpr+",
-};
 const inactive = {
   email: "inactive@example.com",
   password: "SBg5M!+6rvSQ*vmG",
@@ -78,12 +75,6 @@ describe("POST /api/auth/login", () => {
 });
 
 // Le cookie `auth` posé par une connexion réussie, prêt à renvoyer dans l'en-tête Cookie
-async function loginCookie() {
-  const response = await login(consultant);
-  const cookies = response.headers["set-cookie"] as unknown as string[];
-  return cookies.find((c) => c.startsWith("auth="))?.split(";")[0] ?? "";
-}
-
 function getAccount(cookie?: string) {
   const req = request(baseUrl).get("/api/auth/account");
   return cookie ? req.set("Cookie", cookie) : req;
@@ -101,11 +92,11 @@ function setConsultantActive(active: boolean) {
   );
 }
 
-const sessionError = { message: "Session expirée ou invalide." };
+const invalidSessionError = { message: "Session expirée ou invalide." };
 
 describe("GET /api/auth/account", () => {
   it("répond 200 avec l'utilisateur connecté", async () => {
-    const response = await getAccount(await loginCookie());
+    const response = await getAccount(await loginCookie(baseUrl));
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual({
@@ -119,11 +110,11 @@ describe("GET /api/auth/account", () => {
     const response = await getAccount();
 
     expect(response.status).toBe(401);
-    expect(response.body).toEqual(sessionError);
+    expect(response.body).toEqual(invalidSessionError);
   });
 
   it("répond 401 pour un token falsifié (payload réécrit en admin, signature d'origine)", async () => {
-    const token = (await loginCookie()).replace("auth=", "");
+    const token = (await loginCookie(baseUrl)).replace("auth=", "");
     const [header, payload, signature] = token.split(".");
     const decoded = JSON.parse(
       Buffer.from(payload ?? "", "base64url").toString(),
@@ -137,17 +128,17 @@ describe("GET /api/auth/account", () => {
     );
 
     expect(response.status).toBe(401);
-    expect(response.body).toEqual(sessionError);
+    expect(response.body).toEqual(invalidSessionError);
   });
 
   it("répond 401 quand le compte est désactivé après la connexion", async () => {
-    const cookie = await loginCookie();
+    const cookie = await loginCookie(baseUrl);
     setConsultantActive(false);
     try {
       const response = await getAccount(cookie);
 
       expect(response.status).toBe(401);
-      expect(response.body).toEqual(sessionError);
+      expect(response.body).toEqual(invalidSessionError);
     } finally {
       setConsultantActive(true);
     }
@@ -158,7 +149,7 @@ describe("POST /api/auth/logout", () => {
   it("répond 200 et efface le cookie auth", async () => {
     const response = await request(baseUrl)
       .post("/api/auth/logout")
-      .set("Cookie", await loginCookie());
+      .set("Cookie", await loginCookie(baseUrl));
     const cookies = response.headers["set-cookie"] as unknown as string[];
     const cookieAuth = cookies.find((c) => c.startsWith("auth="));
 

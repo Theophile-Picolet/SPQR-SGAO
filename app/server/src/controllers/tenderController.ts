@@ -1,24 +1,28 @@
 import type { RouteHandler } from "fastify";
+import type { TenderListQuery } from "../middlewares/schemas/tenderSchema";
 import tR from "../repositories/tenderRepository";
 
 const limit = 10;
 
-// GET /api/references?page=n : une page de références actives (page 1 si absente ou invalide).
+// GET /api/references?page=n&divisionId=... : une page de références actives, filtrées (RG8).
+// Les filtres sont déjà validés par tenderSchema.validateTenderFilters ; la page est ramenée à 1 si absente ou invalide.
+// total et totalPages comptent les références filtrées.
 // Une erreur levée ici part au filet de sécurité (errorHandler), qui la journalise et répond 500.
-export const browse: RouteHandler<{ Querystring: { page?: string } }> = async (
+export const browse: RouteHandler<{ Querystring: TenderListQuery }> = async (
   req,
   rep,
 ) => {
-  const n = Number(req.query.page);
-  const page = n > 0 ? n : 1;
-  const offset = (page - 1) * limit;
+  const { page, ...filters } = req.query;
+  const n = Number(page);
+  const currentPage = n > 0 ? n : 1;
+  const offset = (currentPage - 1) * limit;
   const [total, data] = await Promise.all([
-    tR.countActive(),
-    tR.readActivePage(limit, offset),
+    tR.countActive(filters),
+    tR.readActivePage(filters, limit, offset),
   ]);
   return rep.send({
     data,
-    page,
+    page: currentPage,
     limit,
     total,
     totalPages: Math.ceil(total / limit),
