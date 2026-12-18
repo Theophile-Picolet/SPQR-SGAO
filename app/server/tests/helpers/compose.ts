@@ -1,10 +1,10 @@
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 
-// The folder of docker-compose.yml (app/), from app/server/tests/helpers
+// Le dossier de docker-compose.yml (app/), depuis app/server/tests/helpers
 const appDir = join(__dirname, "..", "..", "..");
 
-// Runs a docker compose command on the local containers, like the npm run docker:* scripts do
+// Lance une commande docker compose sur les conteneurs locaux, comme le font les scripts npm run docker:*
 export function compose(...args: string[]) {
   return execFileSync(
     "docker",

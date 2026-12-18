@@ -1,15 +1,15 @@
-// Check the environment, then try the database connection
+// Vérifie l'environnement, puis tente la connexion à la base
 import "./config/checkEnv";
 import "./config/checkConnection";
 
-// Import the Fastify application from ./app
+// Importe l'application Fastify depuis ./app
 import app from "./app";
 
-// Get the port from the environment variables
+// Récupère le port dans les variables d'environnement
 const port = Number(process.env.APP_PORT);
 
-// Start the server and listen on the specified port
-// (0.0.0.0 is required to be reachable from outside a Docker container)
+// Démarre le serveur et écoute sur le port indiqué
+// (0.0.0.0 est nécessaire pour être joignable depuis l'extérieur d'un conteneur Docker)
 app
   .listen({ port, host: "0.0.0.0" })
   .then(() => {

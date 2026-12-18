@@ -1,9 +1,9 @@
 import { STATUS_CODES } from "node:http";
 import type { FastifyError, FastifyReply, FastifyRequest } from "fastify";
 
-// Safety net for server errors (5xx): the client never receives the raw message of an
-// unexpected error (database host, constraint name, code detail), only a generic one.
-// The detail stays in the logs. Other errors (validation, 404...) keep the native Fastify format.
+// Filet de sécurité des erreurs serveur (5xx) : le client ne reçoit jamais le message brut d'une
+// erreur inattendue (hôte de la base, nom de contrainte, détail du code), seulement un message générique.
+// Le détail reste dans les journaux. Les autres erreurs (validation, 404...) gardent le format natif de Fastify.
 const errorHandler = (
   error: FastifyError,
   request: FastifyRequest,

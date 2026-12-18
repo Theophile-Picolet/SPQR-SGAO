@@ -1,7 +1,7 @@
-// Two projects:
-// - unit: no container, the database and the routes are replaced in the tests;
-// - integration: the real containers (npm run docker:up), called over HTTP like a browser would.
-// @swc/jest compiles the TypeScript sources; the types are checked by `npm run check-types`.
+// Deux projets :
+// - unit : sans conteneur, la base et les routes sont remplacées dans les tests ;
+// - integration : les vrais conteneurs (npm run docker:up), appelés en HTTP comme le ferait un navigateur.
+// @swc/jest compile les sources TypeScript ; les types sont vérifiés par `npm run check-types`.
 const transform = {
   "^.+\\.[tj]s$": [
     "@swc/jest",
@@ -9,13 +9,15 @@ const transform = {
   ],
 };
 
-// `cookie` is an ES module only (it is loaded by Fastify's test tool). Jest loads it natively
-// from Node 24.9; compiling it keeps the tests working on older versions (Node 22 on a workstation).
-const transformIgnorePatterns = ["/node_modules/(?!cookie/)"];
+// `cookie` est uniquement un module ES (chargé par l'outil de test de Fastify). Jest le charge nativement
+// depuis Node 24.9 ; le compiler garde les tests fonctionnels sur les versions plus anciennes (Node 22 sur un poste).
+// `@fastify/cookie` charge `cookie` par un import() dynamique, que Jest refuse sans --experimental-vm-modules :
+// une fois compilé, cet import() devient un require().
+const transformIgnorePatterns = ["/node_modules/(?!(cookie|@fastify/cookie)/)"];
 
 export default {
-  // The app, the router and the database client run inside the containers: the integration
-  // tests exercise them, but Jest cannot measure them from outside.
+  // L'application, le routeur et le client de base tournent dans les conteneurs : les tests d'intégration
+  // les exercent, mais Jest ne peut pas les mesurer de l'extérieur.
   collectCoverageFrom: [
     "src/**/*.ts",
     "!src/main.ts",
@@ -25,7 +27,7 @@ export default {
     "!src/config/**",
   ],
   coverageDirectory: "coverage",
-  // Stopping and restarting the database takes time (a global option, not a project one)
+  // Arrêter et relancer la base prend du temps (option globale, pas une option de projet)
   testTimeout: 30_000,
   projects: [
     {

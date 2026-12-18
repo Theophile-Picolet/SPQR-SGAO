@@ -1,23 +1,35 @@
-// Load fastify to create a web application
+// Charge Fastify pour créer l'application web
 import Fastify from "fastify";
 
-// Built-in logger (Pino) and a limit on the size of the request body
+// Logger intégré (Pino) et taille maximale du corps des requêtes
 const app = Fastify({ logger: true, bodyLimit: 100 * 1024 });
 
 /* ************************************************************************* */
 
-// Read the cookies of the requests (the JWT is stored in an HttpOnly cookie)
+// Lit les cookies des requêtes (le JWT est stocké dans un cookie HttpOnly)
 import cookie from "@fastify/cookie";
 
 app.register(cookie);
 
 /* ************************************************************************* */
 
+import jwt from "@fastify/jwt";
+
+// Signe et vérifie les JWT avec APP_SECRET (vérifié au démarrage par checkEnv), valables 1 heure.
+// Le token est lu dans le cookie `auth`.
+app.register(jwt, {
+  secret: process.env.APP_SECRET as string,
+  cookie: { cookieName: "auth", signed: false },
+  sign: { expiresIn: "1h" },
+});
+
+/* ************************************************************************* */
+
 import cors from "@fastify/cors";
 
-// Origins allowed to call the API (comma-separated list, checked at startup by checkEnv).
-// If the variable is missing, no origin is allowed.
-const allowedOrigins = process.env.ALLOWED_ORIGINS;
+// Origines autorisées à appeler l'API (liste séparée par des virgules, vérifiée au démarrage par checkEnv).
+// Si la variable manque, aucune origine n'est autorisée.
+const allowedOrigins = process.env.CLIENT_URL;
 
 app.register(cors, {
   origin: allowedOrigins
@@ -28,16 +40,16 @@ app.register(cors, {
 
 /* ************************************************************************* */
 
-// Register the API routes
+// Enregistre les routes de l'API
 import router from "./router";
 
 app.register(router);
 
 /* ************************************************************************* */
 
-// Unknown routes and most errors are handled by Fastify (native error handler).
-// Only server errors (5xx) go through our safety net, except in development
-// where the raw error helps debugging. Tests, staging and production use the safety net.
+// Les routes inconnues et la plupart des erreurs sont gérées par Fastify (gestionnaire d'erreurs natif).
+// Seules les erreurs serveur (5xx) passent par notre filet de sécurité, sauf en développement
+// où l'erreur brute aide au débogage. Les tests, la préproduction et la production utilisent le filet.
 import errorHandler from "./middlewares/errorHandler";
 
 if (process.env.NODE_ENV !== "development") {

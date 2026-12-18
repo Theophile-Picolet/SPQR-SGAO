@@ -1,10 +1,12 @@
-// Add the authenticated user to the Fastify request (set by the auth middleware, epic G)
-import "fastify";
+// Types de la session (epic G) : le payload signé dans le token et l'utilisateur posé sur la requête.
+// @fastify/jwt déclare lui-même request.user : on lui donne ici nos deux types.
+import "@fastify/jwt";
 
 export type Role = "consultant" | "manager" | "admin";
 
-declare module "fastify" {
-  interface FastifyRequest {
-    user?: { id: number; role: Role };
+declare module "@fastify/jwt" {
+  interface FastifyJWT {
+    payload: { id: number; role: Role };
+    user: { id: number; role: Role };
   }
 }

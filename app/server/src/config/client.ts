@@ -1,10 +1,10 @@
-// Import pg for PostgreSQL
+// Importe pg pour PostgreSQL
 
 import type { Pool as PgPool, QueryResult, QueryResultRow } from "pg";
 import { Pool } from "pg";
 
 const { DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME } = process.env;
-// Create the PostgreSQL pool from the environment variables (shared by all repositories)
+// Crée le pool PostgreSQL à partir des variables d'environnement (partagé par tous les repositories)
 const client = new Pool({
   host: DB_HOST,
   port: Number(DB_PORT),
@@ -12,19 +12,19 @@ const client = new Pool({
   password: DB_PASSWORD,
   database: DB_NAME,
   ssl: false,
-  // Fail fast when the database does not answer, so a request or the health check never hangs
+  // Échoue vite quand la base ne répond pas, pour qu'une requête ou le health check ne reste jamais bloqué
   connectionTimeoutMillis: 7000,
 });
 
-// An idle client can fail (network, database restart): log it instead of crashing the process
+// Un client inactif peut échouer (réseau, redémarrage de la base) : on le journalise au lieu d'arrêter le processus
 client.on("error", (error: Error) => {
   console.error("Unexpected PostgreSQL pool error:", error.message);
 });
 
 export default client;
 
-// Types shared by the repositories: import them from here with the client.
-// Result and Rows accept the shape of a row, e.g. Result<TenderRow>
+// Types partagés par les repositories : à importer d'ici avec le client.
+// Result et Rows acceptent la forme d'une ligne, par exemple Result<TenderRow>
 type Pg = PgPool;
 type Result<T extends QueryResultRow = QueryResultRow> = QueryResult<T>;
 type Rows<T extends QueryResultRow = QueryResultRow> = T[];

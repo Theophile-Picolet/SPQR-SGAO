@@ -1,7 +1,7 @@
 import Fastify from "fastify";
 import errorHandler from "../../src/middlewares/errorHandler";
 
-// Application with only the safety net and a route that fails on purpose
+// Application avec seulement le filet de sécurité et une route qui échoue exprès
 function build(error: Error) {
   const app = Fastify();
   app.setErrorHandler(errorHandler);

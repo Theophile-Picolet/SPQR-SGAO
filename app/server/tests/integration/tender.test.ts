@@ -1,11 +1,11 @@
 import request from "supertest";
 
-// Tests on the real containers (npm run docker:up), with the rows of database/test-data.sql
+// Tests sur les vrais conteneurs (npm run docker:up), avec les lignes de database/test-data.sql
 const baseUrl =
   process.env.TEST_API_URL ??
   `http://127.0.0.1:${process.env.APP_PORT ?? "3001"}`;
 
-// 19 tenders in test-data.sql, one of them is deactivated
+// 19 références dans test-data.sql, dont une désactivée
 const ACTIVE_REFERENCES = 18;
 
 describe("GET /api/references", () => {
@@ -76,7 +76,7 @@ describe("GET /api/references/:id", () => {
     expect(response.body).not.toHaveProperty("isActive");
   });
 
-  // The 19th row of test-data.sql is the deactivated one
+  // La 19e ligne de test-data.sql est celle qui est désactivée
   it("répond 404 pour une référence désactivée", async () => {
     const response = await request(baseUrl).get("/api/references/19");
 
@@ -91,8 +91,8 @@ describe("GET /api/references/:id", () => {
 });
 
 describe("GET /api/references/kpi", () => {
-  // 18 active tenders: 4 won, 5 lost, 6 in progress and 3 on hold (not counted by the card).
-  // The deactivated one (lost) is not counted.
+  // 18 références actives : 4 remportées, 5 perdues, 6 en cours et 3 en attente (non comptées par la carte).
+  // La référence désactivée (perdue) n'est pas comptée.
   it("répond 200 avec le total et le nombre de références actives par résultat", async () => {
     const response = await request(baseUrl).get("/api/references/kpi");
 

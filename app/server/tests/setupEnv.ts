@@ -2,9 +2,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseEnv } from "node:util";
 
-// The integration tests read APP_PORT (and the other variables) from server/.env.
-// Variables already set (CI) are kept. process.loadEnvFile would not reach the isolated
-// process.env of the Jest sandbox.
+// Les tests d'intégration lisent APP_PORT (et les autres variables) dans server/.env.
+// Les variables déjà définies (CI) sont gardées. process.loadEnvFile n'atteindrait pas le process.env
+// isolé du bac à sable de Jest.
 const envFile = join(__dirname, "..", ".env");
 
 if (existsSync(envFile)) {

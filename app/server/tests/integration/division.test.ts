@@ -1,6 +1,6 @@
 import request from "supertest";
 
-// Tests on the real containers (npm run docker:up), with the rows of database/test-data.sql
+// Tests sur les vrais conteneurs (npm run docker:up), avec les lignes de database/test-data.sql
 const baseUrl =
   process.env.TEST_API_URL ??
   `http://127.0.0.1:${process.env.APP_PORT ?? "3001"}`;

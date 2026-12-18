@@ -1,14 +1,14 @@
-import type { FastifyReply, FastifyRequest } from "fastify";
+import type { RouteHandler } from "fastify";
 import tR from "../repositories/tenderRepository";
 
 const limit = 10;
 
-// GET /api/references?page=n: one page of active tenders (page 1 if missing or invalid).
-// An error thrown here goes to the safety net (errorHandler), which logs it and replies 500.
-export async function browse(
-  req: FastifyRequest<{ Querystring: { page?: string } }>,
-  rep: FastifyReply,
-) {
+// GET /api/references?page=n : une page de références actives (page 1 si absente ou invalide).
+// Une erreur levée ici part au filet de sécurité (errorHandler), qui la journalise et répond 500.
+export const browse: RouteHandler<{ Querystring: { page?: string } }> = async (
+  req,
+  rep,
+) => {
   const n = Number(req.query.page);
   const page = n > 0 ? n : 1;
   const offset = (page - 1) * limit;
@@ -23,23 +23,23 @@ export async function browse(
     total,
     totalPages: Math.ceil(total / limit),
   });
-}
+};
 
-// GET /api/references/:id: the full tender. 404 when it does not exist, is deactivated or the id
-// is not an integer (RG11).
-export async function read(
-  req: FastifyRequest<{ Params: { id: string } }>,
-  rep: FastifyReply,
-) {
+// GET /api/references/:id : la référence complète. 404 si elle n'existe pas, est désactivée ou si l'id
+// n'est pas un entier (RG11).
+export const read: RouteHandler<{ Params: { id: string } }> = async (
+  req,
+  rep,
+) => {
   const id = Number(req.params.id);
   const tender = Number.isInteger(id) ? await tR.readActiveById(id) : null;
   if (!tender) {
     return rep.status(404).send({ message: "Référence introuvable." });
   }
   return rep.send(tender);
-}
+};
 
-// GET /api/references/kpi: total of the active tenders and count by result (RG11).
-export async function kpi(_req: FastifyRequest, rep: FastifyReply) {
+// GET /api/references/kpi : total des références actives et nombre par résultat (RG11).
+export const kpi: RouteHandler = async (_req, rep) => {
   return rep.send(await tR.readKpi());
-}
+};
