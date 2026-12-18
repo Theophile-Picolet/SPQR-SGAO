@@ -7,6 +7,7 @@ export type Role = "consultant" | "manager" | "admin";
 declare module "@fastify/jwt" {
   interface FastifyJWT {
     payload: { id: number; role: Role };
-    user: { id: number; role: Role };
+    // Posé par auth.verify à partir du compte relu en base
+    user: { id: number; name: string; role: Role };
   }
 }

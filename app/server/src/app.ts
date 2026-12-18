@@ -16,11 +16,12 @@ app.register(cookie);
 import jwt from "@fastify/jwt";
 
 // Signe et vérifie les JWT avec APP_SECRET (vérifié au démarrage par checkEnv), valables 1 heure.
-// Le token est lu dans le cookie `auth`.
+// Le token est lu dans le cookie `auth`, et seulement là (onlyCookie : l'en-tête Authorization est ignoré).
 app.register(jwt, {
   secret: process.env.APP_SECRET as string,
   cookie: { cookieName: "auth", signed: false },
   sign: { expiresIn: "1h" },
+  verify: { onlyCookie: true },
 });
 
 /* ************************************************************************* */
@@ -29,7 +30,7 @@ import cors from "@fastify/cors";
 
 // Origines autorisées à appeler l'API (liste séparée par des virgules, vérifiée au démarrage par checkEnv).
 // Si la variable manque, aucune origine n'est autorisée.
-const allowedOrigins = process.env.CLIENT_URL;
+const allowedOrigins = process.env.ALLOWED_ORIGINS;
 
 app.register(cors, {
   origin: allowedOrigins
