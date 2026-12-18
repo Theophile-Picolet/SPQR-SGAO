@@ -1,6 +1,6 @@
 import client from "./client";
 
-// Try to get a connection to the database
+// Tente d'obtenir une connexion à la base
 client
   .connect()
   .then((connection) => {

@@ -1,13 +1,13 @@
 import request from "supertest";
 import { compose } from "../helpers/compose";
 
-// Tests on the real containers (npm run docker:up): the API is called over HTTP, like a browser would.
-// TEST_API_URL points to another address. 127.0.0.1 and not localhost: Docker publishes the port on IPv4 only.
+// Tests sur les vrais conteneurs (npm run docker:up) : l'API est appelée en HTTP, comme le ferait un navigateur.
+// TEST_API_URL pointe vers une autre adresse. 127.0.0.1 et non localhost : Docker publie le port en IPv4 seulement.
 const baseUrl =
   process.env.TEST_API_URL ??
   `http://127.0.0.1:${process.env.APP_PORT ?? "3001"}`;
 
-// Waits until /api/health answers with the expected status (the pool reconnects after a restart)
+// Attend que /api/health réponde avec le statut attendu (le pool se reconnecte après un redémarrage)
 async function waitForHealth(status: number, timeoutMs = 60_000) {
   const deadline = Date.now() + timeoutMs;
   let last = 0;
@@ -44,7 +44,7 @@ describe("GET /api/health", () => {
 });
 
 describe("base de données arrêtée (docker compose stop db)", () => {
-  // The database is always started again, even when a test fails
+  // La base est toujours redémarrée, même quand un test échoue
   afterAll(async () => {
     compose("start", "db");
     await waitForHealth(200);

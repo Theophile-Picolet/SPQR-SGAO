@@ -1,14 +1,14 @@
-# The build context is the app/ folder: the lockfile is shared by all the workspaces.
+# Le contexte de build est le dossier app/ : le fichier de verrouillage est partagé par tous les workspaces.
 #   docker build -f server/Dockerfile --target dev .
 FROM node:26-alpine AS base
 WORKDIR /app
-# Manifests first, so the dependency layer stays cached until a package.json changes.
-# The client manifest is needed too: npm checks the lockfile against every workspace.
+# Les manifestes d'abord, pour que la couche des dépendances reste en cache tant qu'aucun package.json ne change.
+# Le manifeste du client est aussi nécessaire : npm vérifie le fichier de verrouillage avec chaque workspace.
 COPY package.json package-lock.json ./
 COPY client/package.json client/
 COPY server/package.json server/
 
-# Development (used by docker-compose.yml): all dependencies; server/src is bind-mounted for hot reload
+# Développement (utilisé par docker-compose.yml) : toutes les dépendances ; server/src est monté pour le rechargement à chaud
 FROM base AS dev
 ENV NODE_ENV=development
 RUN --mount=type=cache,target=/root/.npm npm ci --workspace server
@@ -18,13 +18,13 @@ WORKDIR /app/server
 EXPOSE 3001
 CMD ["npm", "run", "dev"]
 
-# Compilation of the TypeScript sources into server/dist
+# Compilation des sources TypeScript dans server/dist
 FROM base AS build
 RUN --mount=type=cache,target=/root/.npm npm ci --workspace server
 COPY server server
 RUN npm run build --workspace server
 
-# Runtime image (used from epic L): production dependencies and compiled code only, no root user
+# Image d'exécution (utilisée à partir de l'epic L) : dépendances de production et code compilé seulement, sans utilisateur root
 FROM base AS runtime
 ENV NODE_ENV=production
 RUN --mount=type=cache,target=/root/.npm npm ci --workspace server --omit=dev

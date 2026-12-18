@@ -1,5 +1,6 @@
 import Fastify from "fastify";
 import { browse } from "../../src/controllers/divisionController";
+import errorHandler from "../../src/middlewares/errorHandler";
 import divisionRepository from "../../src/repositories/divisionRepository";
 
 jest.mock("../../src/repositories/divisionRepository");
@@ -8,6 +9,7 @@ const mockedReadAll = jest.mocked(divisionRepository.readAll);
 
 function build() {
   const app = Fastify();
+  app.setErrorHandler(errorHandler);
   app.get("/api/divisions", browse);
   return app;
 }
@@ -74,6 +76,8 @@ describe("divisionController.browse", () => {
 
     expect(response.statusCode).toBe(500);
     expect(response.json()).toEqual({
+      statusCode: 500,
+      error: "Internal Server Error",
       message: "Une erreur interne est survenue.",
     });
     expect(response.body).not.toContain(message);

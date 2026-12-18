@@ -29,7 +29,7 @@ describe("healthController", () => {
     expect(response.json()).toEqual({ status: "ok", database: "up" });
   });
 
-  // Each message is what the pg driver gives for a real failure
+  // Chaque message est celui que le pilote pg donne pour une vraie panne
   it.each([
     ["base arrêtée", "connect ECONNREFUSED 127.0.0.1:5432"],
     [

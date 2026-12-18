@@ -1,10 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import "@/styles/designToken.css";
 import "@/styles/global.css";
-import "@/styles/layout.css";
-import "@/styles/form.css";
-import "@/styles/display.css";
 import Providers from "@/components/Providers";
 
 export const metadata: Metadata = {
@@ -12,6 +8,7 @@ export const metadata: Metadata = {
   description: "Suivi des références commerciales",
 };
 
+// Structure commune à toutes les pages : langue française, styles globaux et client de requêtes (Providers).
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="fr">

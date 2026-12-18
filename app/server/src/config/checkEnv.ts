@@ -1,4 +1,4 @@
-// Stop at startup if a mandatory variable is missing (only names are shown, never values)
+// Arrête le démarrage si une variable obligatoire manque (seuls les noms sont affichés, jamais les valeurs)
 const required = [
   "APP_PORT",
   "DB_HOST",

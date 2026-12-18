@@ -54,7 +54,7 @@ class TenderRepository {
     return rows[0]?.total ?? 0;
   }
 
-  // Dates are cast to text so that pg does not convert them to JS dates (timezone shift in JSON)
+  // Les dates sont converties en texte pour que pg ne les transforme pas en dates JS (décalage de fuseau dans le JSON)
   async readActivePage(limit: number, offset: number): Promise<Tender[]> {
     const { rows } = await Pg.query<Tender>(
       `SELECT t.id,
@@ -80,7 +80,7 @@ class TenderRepository {
     return rows;
   }
 
-  // creator_id, updated_by and is_active stay internal. null when absent or deactivated (RG11)
+  // creator_id, updated_by et is_active restent internes. null si absente ou désactivée (RG11)
   async readActiveById(id: number): Promise<TenderDetail | null> {
     const { rows } = await Pg.query<TenderDetail>(
       `SELECT t.id,
@@ -117,7 +117,7 @@ class TenderRepository {
     return rows[0] ?? null;
   }
 
-  // An aggregate without GROUP BY always returns one row
+  // Un agrégat sans GROUP BY renvoie toujours une ligne
   async readKpi(): Promise<TenderKpi> {
     const { rows } = await Pg.query<TenderKpi>(
       `SELECT COUNT(*)::int AS total,

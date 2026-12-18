@@ -1,5 +1,6 @@
 import Fastify from "fastify";
 import { browse, kpi, read } from "../../src/controllers/tenderController";
+import errorHandler from "../../src/middlewares/errorHandler";
 import type { TenderDetail } from "../../src/repositories/tenderRepository";
 import tenderRepository from "../../src/repositories/tenderRepository";
 
@@ -12,6 +13,7 @@ const mockedReadKpi = jest.mocked(tenderRepository.readKpi);
 
 function build() {
   const app = Fastify();
+  app.setErrorHandler(errorHandler);
   app.get("/api/references/kpi", kpi);
   app.get("/api/references", browse);
   app.get("/api/references/:id", read);
@@ -46,6 +48,7 @@ describe("tenderController.browse", () => {
   it.each([
     ["absente", "/api/references"],
     ["nulle", "/api/references?page=0"],
+    ["négative", "/api/references?page=-1"],
     ["non numérique", "/api/references?page=abc"],
   ])("renvoie la page 1 quand la page est %s", async (_label, url) => {
     mockedCount.mockResolvedValue(0);
@@ -69,6 +72,8 @@ describe("tenderController.browse", () => {
 
     expect(response.statusCode).toBe(500);
     expect(response.json()).toEqual({
+      statusCode: 500,
+      error: "Internal Server Error",
       message: "Une erreur interne est survenue.",
     });
     expect(response.body).not.toContain(message);
@@ -151,6 +156,8 @@ describe("tenderController.read", () => {
 
     expect(response.statusCode).toBe(500);
     expect(response.json()).toEqual({
+      statusCode: 500,
+      error: "Internal Server Error",
       message: "Une erreur interne est survenue.",
     });
     expect(response.body).not.toContain(message);
@@ -182,6 +189,8 @@ describe("tenderController.kpi", () => {
 
     expect(response.statusCode).toBe(500);
     expect(response.json()).toEqual({
+      statusCode: 500,
+      error: "Internal Server Error",
       message: "Une erreur interne est survenue.",
     });
     expect(response.body).not.toContain(message);

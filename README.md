@@ -185,7 +185,7 @@ Frontend Statique    Backend API
 ### Backend
 - **Runtime** : Node.js 26
 - **Framework** : Fastify (TypeScript, plugins officiels, faible surcoût)
-- **Validation** : schémas JSON natifs de Fastify (données envoyées par le front)
+- **Validation** : Joi, en middleware avant chaque route qui reçoit des données du front (messages d'erreur en français)
 - **Authentication** : JWT stateless dans un cookie HttpOnly (1h, SameSite=Strict) + Argon2 password hashing
 - **Logging** : Logging centralisé via Nginx (access logs + error tracking via API)
 
@@ -219,7 +219,7 @@ Frontend Statique    Backend API
 | **Nginx centralisé** | 1 point d'entrée pour tous les headers (CSP, X-Frame, etc.) |
 | **Rate-limiting** | Limite par IP sur l'API et, plus strictement, sur la connexion (valeurs provisoires, à confirmer en fin de projet) |
 | **JWT dans un cookie HttpOnly** | Pas de session server-side ; jeton illisible par le JavaScript (`SameSite=Strict`, 1h) |
-| **Validation par schéma JSON** | Toutes les entrées validées (SQL injection, XSS) |
+| **Validation par Joi** | Toutes les entrées validées (SQL injection, XSS) |
 | **CORS strict** | Whitelist d'origines, credentials contrôlés |
 | **RBAC 3 rôles** | consultant / manager / admin — écriture directe sur les références réservée à l'admin et aux managers affectés |
 | **Cloisonnement par affectation** | Détail et commentaires réservés aux utilisateurs affectés, contrôle rejoué côté backend |
@@ -323,7 +323,7 @@ Nginx Headers Security (CSP, X-Frame, etc.)
     ↓
 Fastify JWT Validation
     ↓
-Fastify JSON Schema Input Validation
+Joi Input Validation (middleware)
     ↓
 PostgreSQL Parameterized Queries
     ↓
@@ -393,7 +393,7 @@ Backend Business Logic
 - ETag par version de données pour les réponses API (calculé sans requête SQL), `Cache-Control: private, no-cache`
 - Aucun cache API dans Nginx (réponses propres à l'utilisateur)
 - Rate-limiting Nginx (valeurs provisoires, à confirmer en fin de projet)
-- Validation par schéma JSON sur toutes les routes qui reçoivent des données du front
+- Validation par Joi sur toutes les routes qui reçoivent des données du front
 - JWT + Argon2 pour authentification sécurisée
 - Argon2 password hashing (salt automatique, config OWASP)
 - Logging centralisé via Nginx (access logs)

@@ -1,14 +1,14 @@
-import type { FastifyReply, FastifyRequest } from "fastify";
+import type { RouteHandler } from "fastify";
 import { ping } from "../repositories/healthRepository";
 
-// GET /api/health: 200 when the API and the database answer, 503 when the database does not.
-// The reply never carries the error (host, port, user): the detail stays in the logs.
-export async function check(request: FastifyRequest, reply: FastifyReply) {
+// GET /api/health : 200 quand l'API et la base répondent, 503 quand la base ne répond pas.
+// La réponse ne contient jamais l'erreur (hôte, port, utilisateur) : le détail reste dans les journaux.
+export const check: RouteHandler = async (req, rep) => {
   try {
     await ping();
     return { status: "ok", database: "up" };
   } catch (error) {
-    request.log.error(error, "Health check: the database does not answer");
-    return reply.status(503).send({ status: "degraded", database: "down" });
+    req.log.error(error, "Health check: the database does not answer");
+    return rep.status(503).send({ status: "degraded", database: "down" });
   }
-}
+};
