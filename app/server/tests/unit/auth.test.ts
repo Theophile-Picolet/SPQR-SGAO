@@ -16,6 +16,7 @@ jest.mock("@node-rs/argon2", () => {
 });
 
 const mockedReadActiveByEmail = jest.mocked(userRepository.readActiveByEmail);
+const mockedReadActiveById = jest.mocked(userRepository.readActiveById);
 const mockedVerify = jest.mocked(verify);
 
 const consultant = {
@@ -26,21 +27,26 @@ const consultant = {
   hashedPassword: hashSync("Bon-mdp-2026!"),
 };
 
-// Application avec les mêmes plugins que app.ts et un secret de test
-function build() {
+const testSecret = "secret-de-test-de-32-caracteres-au-moins";
+
+// Application avec les mêmes plugins et les mêmes routes que app.ts, et un secret de test
+function build(secret = testSecret) {
   const app = Fastify();
   app.setErrorHandler(errorHandler);
   app.register(cookie);
   app.register(jwt, {
-    secret: "secret-de-test-de-32-caracteres-au-moins",
+    secret,
     cookie: { cookieName: "auth", signed: false },
     sign: { expiresIn: "1h" },
+    verify: { onlyCookie: true },
   });
   app.post<{ Body: authSchema.LoginBody }>(
     "/api/auth/login",
     { preValidation: authSchema.validateLogin },
     auth.login,
   );
+  app.get("/api/auth/account", { onRequest: auth.verify }, auth.sendUserData);
+  app.post("/api/auth/logout", auth.logout);
   return app;
 }
 
@@ -200,6 +206,125 @@ describe("POST /api/auth/login : validation Joi", () => {
     expect(response.statusCode).toBe(400);
     expect(response.json()).toEqual({
       message: "Email et mot de passe requis.",
+    });
+  });
+});
+
+// Un token signé par l'application de test (ou par une autre, pour un token falsifié)
+async function signToken(
+  options: { secret?: string; clockTimestamp?: number } = {},
+) {
+  const signer = build(options.secret);
+  await signer.ready();
+  return signer.jwt.sign(
+    { id: 3, role: "consultant" },
+    options.clockTimestamp
+      ? { clockTimestamp: options.clockTimestamp }
+      : undefined,
+  );
+}
+
+function getAccount(app: ReturnType<typeof build>, token?: string) {
+  return app.inject({
+    method: "GET",
+    url: "/api/auth/account",
+    cookies: token ? { auth: token } : undefined,
+  });
+}
+
+const sessionError = { message: "Session expirée ou invalide." };
+
+describe("GET /api/auth/account : auth.verify", () => {
+  it("répond 200 avec l'utilisateur relu en base, et son rôle à jour plutôt que celui du token", async () => {
+    mockedReadActiveById.mockResolvedValue({ ...consultant, role: "manager" });
+
+    const response = await getAccount(build(), await signToken());
+
+    expect(mockedReadActiveById).toHaveBeenCalledWith(3);
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({
+      id: 3,
+      name: "Marie Petit",
+      role: "manager",
+    });
+  });
+
+  it("répond 401 sans cookie, sans lire la base", async () => {
+    const response = await getAccount(build());
+
+    expect(response.statusCode).toBe(401);
+    expect(response.json()).toEqual(sessionError);
+    expect(mockedReadActiveById).not.toHaveBeenCalled();
+  });
+
+  it("répond 401 pour un token signé avec un autre secret", async () => {
+    const forged = await signToken({
+      secret: "autre-secret-de-32-caracteres-au-moins",
+    });
+
+    const response = await getAccount(build(), forged);
+
+    expect(response.statusCode).toBe(401);
+    expect(response.json()).toEqual(sessionError);
+  });
+
+  it("répond 401 pour un token expiré", async () => {
+    // Signé il y a 2 heures, valable 1 heure
+    const expired = await signToken({
+      clockTimestamp: Date.now() - 2 * 3600 * 1000,
+    });
+
+    const response = await getAccount(build(), expired);
+
+    expect(response.statusCode).toBe(401);
+    expect(response.json()).toEqual(sessionError);
+  });
+
+  it("répond 401 quand le compte a été désactivé depuis la connexion", async () => {
+    mockedReadActiveById.mockResolvedValue(null);
+
+    const response = await getAccount(build(), await signToken());
+
+    expect(response.statusCode).toBe(401);
+    expect(response.json()).toEqual(sessionError);
+  });
+
+  it("ignore un token envoyé dans l'en-tête Authorization", async () => {
+    const response = await build().inject({
+      method: "GET",
+      url: "/api/auth/account",
+      headers: { authorization: `Bearer ${await signToken()}` },
+    });
+
+    expect(response.statusCode).toBe(401);
+  });
+
+  it("répond 500 sans détail, et pas 401, quand la base ne répond pas", async () => {
+    mockedReadActiveById.mockRejectedValue(new Error("connect ECONNREFUSED"));
+
+    const response = await getAccount(build(), await signToken());
+
+    expect(response.statusCode).toBe(500);
+    expect(response.json().message).toBe("Une erreur interne est survenue.");
+  });
+});
+
+describe("POST /api/auth/logout", () => {
+  it("répond 200 et efface le cookie auth (Max-Age=0), même sans session", async () => {
+    const response = await build().inject({
+      method: "POST",
+      url: "/api/auth/logout",
+    });
+    const cookieAuth = response.cookies.find((c) => c.name === "auth");
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({ message: "Déconnexion réussie." });
+    expect(cookieAuth).toMatchObject({
+      value: "",
+      maxAge: 0,
+      path: "/",
+      httpOnly: true,
+      sameSite: "Strict",
     });
   });
 });

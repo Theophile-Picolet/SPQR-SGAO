@@ -9,7 +9,8 @@ import * as authSchema from "./middlewares/schemas/authSchema";
 
 // Déclarer ici les routes de l'API, avec leurs middlewares, un bloc par ressource (depuis l'epic E).
 // Exemple :
-//   app.post("/api/references", { preValidation: tenderSchema.validateCreate, preHandler: [auth.verify] }, tenderController.add);
+//   app.post("/api/references", { onRequest: [auth.verify], preValidation: tenderSchema.validateCreate }, tenderController.add);
+// onRequest (session, rôle) passe avant preValidation (corps) : une requête sans session reçoit 401, pas 400.
 
 async function router(app: FastifyInstance) {
   // Santé de l'API et de la base (tests, healthcheck Docker, supervision)
@@ -21,6 +22,8 @@ async function router(app: FastifyInstance) {
     { preValidation: authSchema.validateLogin },
     auth.login,
   );
+  app.get("/api/auth/account", { onRequest: auth.verify }, auth.sendUserData);
+  app.post("/api/auth/logout", auth.logout);
 
   // Divisions
   app.get("/api/divisions", divisionController.browse);
