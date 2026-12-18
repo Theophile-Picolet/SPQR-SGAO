@@ -46,16 +46,52 @@ export type TenderKpi = {
   inProgress: number;
 };
 
+// Filtres de la liste, déjà validés par tenderSchema.validateTenderFilters : null quand le filtre est absent
+export type TenderFilters = {
+  divisionId: number | null;
+  communityId: number | null;
+  year: number | null;
+  minAmount: number | null;
+  maxAmount: number | null;
+  result: string | null;
+};
+
 class TenderRepository {
-  async countActive(): Promise<number> {
+  // Nombre de références actives (RG11) qui correspondent aux filtres.
+  // Un filtre null rend sa condition toujours vraie. Les casts ($1::int...) donnent à PostgreSQL
+  // le type du paramètre, qu'il ne peut pas deviner quand la valeur est null.
+  // L'année est celle de la date d'envoi ; le montant est celui affiché : final, à défaut proposé (RG17).
+  async countActive(filters: TenderFilters): Promise<number> {
     const { rows } = await Pg.query<{ total: number }>(
-      "SELECT COUNT(*)::int AS total FROM tenders WHERE is_active = TRUE",
+      `SELECT COUNT(*)::int AS total
+         FROM tenders t
+        WHERE t.is_active = TRUE
+          AND ($1::int IS NULL OR t.division_id = $1)
+          AND ($2::int IS NULL OR t.community_id = $2)
+          AND ($3::int IS NULL OR EXTRACT(YEAR FROM t.send_date) = $3)
+          AND ($4::numeric IS NULL OR COALESCE(t.final_amount, t.quote_price) >= $4)
+          AND ($5::numeric IS NULL OR COALESCE(t.final_amount, t.quote_price) <= $5)
+          AND ($6::varchar IS NULL OR t.result = $6)`,
+      [
+        filters.divisionId,
+        filters.communityId,
+        filters.year,
+        filters.minAmount,
+        filters.maxAmount,
+        filters.result,
+      ],
     );
     return rows[0]?.total ?? 0;
   }
 
-  // Les dates sont converties en texte pour que pg ne les transforme pas en dates JS (décalage de fuseau dans le JSON)
-  async readActivePage(limit: number, offset: number): Promise<Tender[]> {
+  // Une page de références actives qui correspondent aux filtres, les plus récentes d'abord.
+  // Mêmes conditions que countActive, pour que le total corresponde à la liste.
+  // Les dates sont converties en texte pour que pg ne les transforme pas en dates JS (décalage de fuseau dans le JSON).
+  async readActivePage(
+    filters: TenderFilters,
+    limit: number,
+    offset: number,
+  ): Promise<Tender[]> {
     const { rows } = await Pg.query<Tender>(
       `SELECT t.id,
               d.label AS "divisionLabel",
@@ -73,9 +109,24 @@ class TenderRepository {
          LEFT JOIN subjects s ON s.id = t.subject_id
          LEFT JOIN consultations k ON k.id = t.consultation_id
         WHERE t.is_active = TRUE
+          AND ($1::int IS NULL OR t.division_id = $1)
+          AND ($2::int IS NULL OR t.community_id = $2)
+          AND ($3::int IS NULL OR EXTRACT(YEAR FROM t.send_date) = $3)
+          AND ($4::numeric IS NULL OR COALESCE(t.final_amount, t.quote_price) >= $4)
+          AND ($5::numeric IS NULL OR COALESCE(t.final_amount, t.quote_price) <= $5)
+          AND ($6::varchar IS NULL OR t.result = $6)
         ORDER BY t.created_at DESC, t.id DESC
-        LIMIT $1 OFFSET $2`,
-      [limit, offset],
+        LIMIT $7 OFFSET $8`,
+      [
+        filters.divisionId,
+        filters.communityId,
+        filters.year,
+        filters.minAmount,
+        filters.maxAmount,
+        filters.result,
+        limit,
+        offset,
+      ],
     );
     return rows;
   }

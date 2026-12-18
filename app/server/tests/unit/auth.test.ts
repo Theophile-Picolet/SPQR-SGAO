@@ -42,7 +42,7 @@ function build(secret = testSecret) {
   });
   app.post<{ Body: authSchema.LoginBody }>(
     "/api/auth/login",
-    { preValidation: authSchema.validateLogin },
+    { preValidation: authSchema.validateLoginBody },
     auth.login,
   );
   app.get("/api/auth/account", { onRequest: auth.verify }, auth.sendUserData);
@@ -232,7 +232,7 @@ function getAccount(app: ReturnType<typeof build>, token?: string) {
   });
 }
 
-const sessionError = { message: "Session expirée ou invalide." };
+const invalidSessionError = { message: "Session expirée ou invalide." };
 
 describe("GET /api/auth/account : auth.verify", () => {
   it("répond 200 avec l'utilisateur relu en base, et son rôle à jour plutôt que celui du token", async () => {
@@ -253,7 +253,7 @@ describe("GET /api/auth/account : auth.verify", () => {
     const response = await getAccount(build());
 
     expect(response.statusCode).toBe(401);
-    expect(response.json()).toEqual(sessionError);
+    expect(response.json()).toEqual(invalidSessionError);
     expect(mockedReadActiveById).not.toHaveBeenCalled();
   });
 
@@ -265,7 +265,7 @@ describe("GET /api/auth/account : auth.verify", () => {
     const response = await getAccount(build(), forged);
 
     expect(response.statusCode).toBe(401);
-    expect(response.json()).toEqual(sessionError);
+    expect(response.json()).toEqual(invalidSessionError);
   });
 
   it("répond 401 pour un token expiré", async () => {
@@ -277,7 +277,7 @@ describe("GET /api/auth/account : auth.verify", () => {
     const response = await getAccount(build(), expired);
 
     expect(response.statusCode).toBe(401);
-    expect(response.json()).toEqual(sessionError);
+    expect(response.json()).toEqual(invalidSessionError);
   });
 
   it("répond 401 quand le compte a été désactivé depuis la connexion", async () => {
@@ -286,7 +286,7 @@ describe("GET /api/auth/account : auth.verify", () => {
     const response = await getAccount(build(), await signToken());
 
     expect(response.statusCode).toBe(401);
-    expect(response.json()).toEqual(sessionError);
+    expect(response.json()).toEqual(invalidSessionError);
   });
 
   it("ignore un token envoyé dans l'en-tête Authorization", async () => {
