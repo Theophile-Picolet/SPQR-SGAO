@@ -4,6 +4,7 @@ import { check } from "./controllers/healthController";
 import * as tenderController from "./controllers/tenderController";
 import * as auth from "./middlewares/auth";
 import * as authSchema from "./middlewares/schemas/authSchema";
+import * as tenderSchema from "./middlewares/schemas/tenderSchema";
 
 /* ************************************************************************* */
 
@@ -19,19 +20,38 @@ async function router(app: FastifyInstance) {
   // Authentification
   app.post<{ Body: authSchema.LoginBody }>(
     "/api/auth/login",
-    { preValidation: authSchema.validateLogin },
+    { preValidation: authSchema.validateLoginBody },
     auth.login,
   );
   app.get("/api/auth/account", { onRequest: auth.verify }, auth.sendUserData);
   app.post("/api/auth/logout", auth.logout);
 
   // Divisions
-  app.get("/api/divisions", divisionController.browse);
+  app.get(
+    "/api/divisions",
+    { onRequest: auth.verify },
+    divisionController.browse,
+  );
 
-  // Tenders (les « références » des utilisateurs)
-  app.get("/api/references/kpi", tenderController.kpi);
-  app.get("/api/references", tenderController.browse);
-  app.get("/api/references/:id", tenderController.read);
+  // Tenders (les « références » des utilisateurs), lisibles par tout utilisateur connecté (RG8)
+  app.get(
+    "/api/references/kpi",
+    { onRequest: auth.verify },
+    tenderController.kpi,
+  );
+  app.get<{ Querystring: tenderSchema.TenderListQuery }>(
+    "/api/references",
+    {
+      onRequest: auth.verify,
+      preValidation: tenderSchema.validateTenderFilters,
+    },
+    tenderController.browse,
+  );
+  app.get<{ Params: { id: string } }>(
+    "/api/references/:id",
+    { onRequest: auth.verify },
+    tenderController.read,
+  );
 }
 
 /* ************************************************************************* */

@@ -6,7 +6,7 @@ export type LoginBody = { email: string; password: string };
 // Corps de POST /api/auth/login. L'email est vérifié avec la liste officielle des extensions (.com, .fr...).
 // Les règles de complexité du mot de passe sont vérifiées à la création du compte (G3) :
 // ici, on vérifie seulement sa longueur, de 12 à 20 caractères comme à la création.
-const loginSchema = Joi.object<LoginBody>({
+const loginBodySchema = Joi.object<LoginBody>({
   email: Joi.string().trim().lowercase().email().max(50).required().messages({
     "string.base": "Email : format invalide.",
     "string.empty": "Email : le champ est obligatoire.",
@@ -31,11 +31,11 @@ const loginSchema = Joi.object<LoginBody>({
 
 // Valide le corps avant auth.login : 400 avec les messages en français si le corps est invalide,
 // sinon remplace le corps par la valeur nettoyée par Joi (email sans espaces, en minuscules).
-export const validateLogin: preValidationAsyncHookHandler = async (
+export const validateLoginBody: preValidationAsyncHookHandler = async (
   req,
   rep,
 ) => {
-  const { error, value } = loginSchema.validate(req.body, {
+  const { error, value } = loginBodySchema.validate(req.body, {
     abortEarly: false,
   });
   if (error) {
