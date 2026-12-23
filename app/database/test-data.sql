@@ -25,10 +25,18 @@ INSERT INTO communities (label) VALUES
 	('CCAS de Brumelin'),
 	('Office de tourisme intercommunal de Lorvenne');
 
+-- Collectivité désactivée (RG14) : absente des listes déroulantes
+INSERT INTO communities (label, is_active) VALUES
+	('Commune de Valdorine', FALSE);
+
 INSERT INTO consultations (label) VALUES
 	('Direct'),
 	('Doubletrade'),
 	('Autre');
+
+-- Type de consultation désactivé (RG14) : absent des listes déroulantes
+INSERT INTO consultations (label, is_active) VALUES
+	('Courrier', FALSE);
 
 INSERT INTO divisions (label) VALUES
 	('Finances'),
@@ -39,6 +47,10 @@ INSERT INTO divisions (label) VALUES
 	('Communication'),
 	('Juridique'),
 	('Territoire');
+
+-- Division désactivée (RG14) : absente des listes déroulantes
+INSERT INTO divisions (label, is_active) VALUES
+	('Archives', FALSE);
 
 INSERT INTO subjects (label) VALUES
 	('Analyse financière rétrospective et prospective'),
@@ -65,6 +77,10 @@ INSERT INTO subjects (label) VALUES
 	('Planification stratégique et gouvernance'),
 	('Gestion de projet et coordination'),
 	('Gestion des risques et conformité');
+
+-- Sujet désactivé (RG14) : absent des listes déroulantes
+INSERT INTO subjects (label, is_active) VALUES
+	('Passage à l''euro', FALSE);
 
 INSERT INTO users (email, hashed_password, first_name, last_name, role, is_active) VALUES
 	('admin@example.com', '$argon2id$v=19$m=19456,t=2,p=1$JHwatMMb+sZvndDNB/XUIw$BrmLxPH3xKLJ2Jgf5U308IneHpnNtj8nSxbIUTfbPmI', 'admin', 'SGAO1', 'admin', TRUE),

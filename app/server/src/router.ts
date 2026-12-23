@@ -1,6 +1,9 @@
 import type { FastifyInstance } from "fastify";
+import * as communityController from "./controllers/communityController";
+import * as consultationController from "./controllers/consultationController";
 import * as divisionController from "./controllers/divisionController";
 import { check } from "./controllers/healthController";
+import * as subjectController from "./controllers/subjectController";
 import * as tenderController from "./controllers/tenderController";
 import * as auth from "./middlewares/auth";
 import * as authSchema from "./middlewares/schemas/authSchema";
@@ -26,11 +29,26 @@ async function router(app: FastifyInstance) {
   app.get("/api/auth/account", { onRequest: auth.verify }, auth.sendUserData);
   app.post("/api/auth/logout", auth.logout);
 
-  // Divisions
+  // Nomenclatures actives (RG14), pour les listes déroulantes de tout utilisateur connecté
   app.get(
     "/api/divisions",
     { onRequest: auth.verify },
     divisionController.browse,
+  );
+  app.get(
+    "/api/subjects",
+    { onRequest: auth.verify },
+    subjectController.browse,
+  );
+  app.get(
+    "/api/communities",
+    { onRequest: auth.verify },
+    communityController.browse,
+  );
+  app.get(
+    "/api/consultations",
+    { onRequest: auth.verify },
+    consultationController.browse,
   );
 
   // Tenders (les « références » des utilisateurs), lisibles par tout utilisateur connecté (RG8)

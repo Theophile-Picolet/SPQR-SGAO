@@ -11,31 +11,32 @@ beforeAll(async () => {
   cookie = await loginCookie(baseUrl);
 });
 
-// GET avec la session du consultant : ces routes sont réservées aux utilisateurs connectés (RG8)
+// GET avec la session du consultant : ces routes sont réservées aux utilisateurs connectés (RG14)
 function get(url: string) {
   return request(baseUrl).get(url).set("Cookie", cookie);
 }
 
 describe("GET /api/divisions", () => {
-  it("répond 200 avec toutes les divisions triées par libellé", async () => {
+  it("répond 200 avec les divisions actives, triées dans l'ordre alphabétique français", async () => {
     const response = await get("/api/divisions");
 
     expect(response.status).toBe(200);
     expect(response.headers["content-type"]).toMatch(/application\/json/);
+    // 8 divisions actives dans le jeu de test ; « Archives », désactivée, est exclue
     expect(response.body).toHaveLength(8);
     expect(response.body[0]).toEqual({
       id: expect.any(Number),
       label: expect.any(String),
-      is_active: expect.any(Boolean),
-      created_at: expect.any(String),
-      updated_at: expect.any(String),
     });
 
     const labels: string[] = response.body.map(
       (division: { label: string }) => division.label,
     );
-    expect(labels).toEqual([...labels].sort((a, b) => a.localeCompare(b)));
+    expect(labels).toEqual(
+      [...labels].sort((a, b) => a.localeCompare(b, "fr")),
+    );
     expect(labels).toContain("Transition écologique");
+    expect(labels).not.toContain("Archives");
   });
 });
 
