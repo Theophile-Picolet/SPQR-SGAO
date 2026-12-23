@@ -5,7 +5,7 @@ import divisionRepository from "../../src/repositories/divisionRepository";
 
 jest.mock("../../src/repositories/divisionRepository");
 
-const mockedReadAll = jest.mocked(divisionRepository.readAll);
+const mockedReadAllActive = jest.mocked(divisionRepository.readAllActive);
 
 function build() {
   const app = Fastify();
@@ -19,24 +19,12 @@ afterEach(() => {
 });
 
 describe("divisionController.browse", () => {
-  it("répond 200 avec toutes les divisions, actives ou non", async () => {
+  it("répond 200 avec les divisions actives renvoyées par le dépôt", async () => {
     const divisions = [
-      {
-        id: 1,
-        label: "Culture",
-        is_active: true,
-        created_at: new Date("2026-01-01T10:00:00Z"),
-        updated_at: new Date("2026-01-02T10:00:00Z"),
-      },
-      {
-        id: 2,
-        label: "Finances",
-        is_active: false,
-        created_at: new Date("2026-01-01T10:00:00Z"),
-        updated_at: new Date("2026-01-03T10:00:00Z"),
-      },
+      { id: 1, label: "Culture" },
+      { id: 2, label: "Finances" },
     ];
-    mockedReadAll.mockResolvedValue(divisions);
+    mockedReadAllActive.mockResolvedValue(divisions);
 
     const response = await build().inject({
       method: "GET",
@@ -44,11 +32,12 @@ describe("divisionController.browse", () => {
     });
 
     expect(response.statusCode).toBe(200);
-    expect(response.json()).toEqual(JSON.parse(JSON.stringify(divisions)));
+    expect(response.json()).toEqual(divisions);
+    expect(mockedReadAllActive).toHaveBeenCalledTimes(1);
   });
 
-  it("répond 200 avec une liste vide quand il n'y a aucune division", async () => {
-    mockedReadAll.mockResolvedValue([]);
+  it("répond 200 avec une liste vide quand il n'y a aucune division active", async () => {
+    mockedReadAllActive.mockResolvedValue([]);
 
     const response = await build().inject({
       method: "GET",
@@ -67,7 +56,7 @@ describe("divisionController.browse", () => {
       "password authentication failed for user sgao",
     ],
   ])("répond 500 sans détail technique : %s", async (_label, message) => {
-    mockedReadAll.mockRejectedValue(new Error(message));
+    mockedReadAllActive.mockRejectedValue(new Error(message));
 
     const response = await build().inject({
       method: "GET",
