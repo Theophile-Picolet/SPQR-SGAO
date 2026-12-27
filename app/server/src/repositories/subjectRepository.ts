@@ -18,6 +18,18 @@ class SubjectRepository {
     );
     return rows;
   }
+
+  // Sujet actif par son identifiant (RG14), null s'il n'existe pas ou est désactivé
+  async readActiveById(id: number): Promise<Subject | null> {
+    const { rows } = await Pg.query<Subject>(
+      `SELECT id, label
+         FROM subjects
+        WHERE id = $1
+          AND is_active = TRUE`,
+      [id],
+    );
+    return rows[0] ?? null;
+  }
 }
 
 export default new SubjectRepository();

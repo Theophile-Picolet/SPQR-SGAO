@@ -18,6 +18,18 @@ class CommunityRepository {
     );
     return rows;
   }
+
+  // Collectivité active par son identifiant (RG14), null si elle n'existe pas ou est désactivée
+  async readActiveById(id: number): Promise<Community | null> {
+    const { rows } = await Pg.query<Community>(
+      `SELECT id, label
+         FROM communities
+        WHERE id = $1
+          AND is_active = TRUE`,
+      [id],
+    );
+    return rows[0] ?? null;
+  }
 }
 
 export default new CommunityRepository();
