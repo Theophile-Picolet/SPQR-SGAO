@@ -85,6 +85,8 @@ export type TenderCreateBody = {
   returnDate: string | null;
   quotePrice: number;
   result: string;
+  pricePosition: string | null;
+  techPosition: string | null;
   note: string | null;
   winPrice: number | null;
   winnerName: string | null;
@@ -170,6 +172,15 @@ const tenderCreateBodySchema = Joi.object<TenderCreateBody>({
       "string.base": "Résultat : valeur invalide.",
       "any.only": "Résultat : valeur invalide.",
     }),
+  // Positionnements : texte libre, sans structure imposée (ex. « 19,34/40 »)
+  pricePosition: Joi.string().trim().allow(null).default(null).messages({
+    "string.base": "Positionnement prix : format invalide.",
+    "string.empty": "Positionnement prix : ne peut pas être vide.",
+  }),
+  techPosition: Joi.string().trim().allow(null).default(null).messages({
+    "string.base": "Positionnement technique : format invalide.",
+    "string.empty": "Positionnement technique : ne peut pas être vide.",
+  }),
   note: Joi.string().trim().allow(null).default(null).messages({
     "string.base": "Notes : format invalide.",
     "string.empty": "Notes : ne peuvent pas être vides.",

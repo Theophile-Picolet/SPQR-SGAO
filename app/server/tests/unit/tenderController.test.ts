@@ -326,6 +326,8 @@ const createBodyWithDefaults = {
   ...createBody,
   consultationDetail: null,
   returnDate: null,
+  pricePosition: null,
+  techPosition: null,
   note: null,
   winPrice: null,
   winnerName: null,
@@ -439,6 +441,8 @@ describe("tenderSchema.validateTenderCreateBody", () => {
     ],
     [{ winPrice: -100 }, "Prix concurrent gagnant : doit être supérieur à 0."],
     [{ winnerName: "   " }, "Cabinet retenu : ne peut pas être vide."],
+    [{ pricePosition: 19.34 }, "Positionnement prix : format invalide."],
+    [{ techPosition: "" }, "Positionnement technique : ne peut pas être vide."],
     [{ finalAmount: 14000 }, "Champ non autorisé."],
   ])("répond 400 pour %j", async (field, message) => {
     const response = await postReference({ ...createBody, ...field });
