@@ -3,7 +3,7 @@ import communityRepository from "../../src/repositories/communityRepository";
 import consultationRepository from "../../src/repositories/consultationRepository";
 import divisionRepository from "../../src/repositories/divisionRepository";
 import subjectRepository from "../../src/repositories/subjectRepository";
-import { checkCreate } from "../../src/services/tenderService";
+import { calcFinalAmount, checkCreate } from "../../src/services/tenderService";
 
 jest.mock("../../src/repositories/divisionRepository");
 jest.mock("../../src/repositories/communityRepository");
@@ -26,6 +26,7 @@ const validBody: TenderCreateBody = {
   returnDate: null,
   quotePrice: 15000,
   result: "En cours",
+  discount: null,
   pricePosition: null,
   techPosition: null,
   note: null,
@@ -46,10 +47,13 @@ afterEach(() => {
 });
 
 describe("tenderService.checkCreate", () => {
-  it("renvoie la référence telle quelle quand toutes les règles sont respectées", async () => {
+  it("renvoie la référence, sans montant final pour une AO en cours, quand toutes les règles sont respectées", async () => {
     const checked = await checkCreate(validBody);
 
-    expect(checked).toEqual({ error: false, tender: validBody });
+    expect(checked).toEqual({
+      error: false,
+      tender: { ...validBody, finalAmount: null },
+    });
     expect(mockedDivision).toHaveBeenCalledWith(1);
     expect(mockedCommunity).toHaveBeenCalledWith(2);
     expect(mockedSubject).toHaveBeenCalledWith(3);
@@ -119,7 +123,10 @@ describe("tenderService.checkCreate", () => {
 
       const checked = await checkCreate(body);
 
-      expect(checked).toEqual({ error: false, tender: body });
+      expect(checked).toEqual({
+        error: false,
+        tender: { ...body, finalAmount: null },
+      });
     });
 
     it("refuse le type Autre sans précision", async () => {
@@ -154,7 +161,10 @@ describe("tenderService.checkCreate", () => {
 
       const checked = await checkCreate(body);
 
-      expect(checked).toEqual({ error: false, tender: body });
+      expect(checked).toEqual({
+        error: false,
+        tender: { ...body, finalAmount: 15000 },
+      });
     });
 
     it.each(["Remportée", "Perdue"])(
@@ -203,7 +213,7 @@ describe("tenderService.checkCreate", () => {
 
       expect(checked).toEqual({
         error: false,
-        tender: { ...wonBody, winnerName: "SPQR" },
+        tender: { ...wonBody, winnerName: "SPQR", finalAmount: 15000 },
       });
     });
 
@@ -212,7 +222,10 @@ describe("tenderService.checkCreate", () => {
 
       const checked = await checkCreate(body);
 
-      expect(checked).toEqual({ error: false, tender: body });
+      expect(checked).toEqual({
+        error: false,
+        tender: { ...body, finalAmount: 15000 },
+      });
     });
 
     it("refuse un autre cabinet que SPQR pour une AO remportée", async () => {
@@ -249,7 +262,10 @@ describe("tenderService.checkCreate", () => {
 
       const checked = await checkCreate(body);
 
-      expect(checked).toEqual({ error: false, tender: body });
+      expect(checked).toEqual({
+        error: false,
+        tender: { ...body, finalAmount: 15000 },
+      });
     });
 
     it.each(["En cours", "En suspens"])(
@@ -273,6 +289,54 @@ describe("tenderService.checkCreate", () => {
     );
   });
 
+  describe("RG17 : remise et montant final selon le résultat", () => {
+    it("calcule le montant final d'une AO remportée avec sa remise", async () => {
+      const body = {
+        ...validBody,
+        result: "Remportée",
+        returnDate: "2026-12-15",
+        discount: 10,
+      };
+
+      const checked = await checkCreate(body);
+
+      expect(checked).toEqual({
+        error: false,
+        tender: { ...body, winnerName: "SPQR", finalAmount: 13500 },
+      });
+    });
+
+    it("reprend le montant proposé comme montant final d'une AO perdue", async () => {
+      const body = { ...validBody, result: "Perdue", returnDate: "2026-12-15" };
+
+      const checked = await checkCreate(body);
+
+      expect(checked).toEqual({
+        error: false,
+        tender: { ...body, finalAmount: 15000 },
+      });
+    });
+
+    it.each([
+      ["Perdue", "2026-12-15"],
+      ["En cours", null],
+      ["En suspens", null],
+    ])("refuse une remise pour le résultat %s", async (result, returnDate) => {
+      const checked = await checkCreate({
+        ...validBody,
+        result,
+        returnDate,
+        discount: 10,
+      });
+
+      expect(checked).toEqual({
+        error: true,
+        status: 400,
+        message: "Remise : seulement pour un résultat Remportée.",
+      });
+    });
+  });
+
   it("réunit toutes les erreurs trouvées dans un seul message", async () => {
     mockedDivision.mockResolvedValue(null);
     mockedConsultation.mockResolvedValue({ id: 4, label: "Autre" });
@@ -287,5 +351,21 @@ describe("tenderService.checkCreate", () => {
         "Précision : obligatoire pour le type Autre. " +
         "Date de retour : obligatoire pour un résultat Remportée ou Perdue.",
     });
+  });
+});
+
+describe("tenderService.calcFinalAmount", () => {
+  it.each([
+    ["sans remise", 18500, null, 18500],
+    ["remise nulle", 18500, 0, 18500],
+    ["remise de 100 %", 18500, 100, 0],
+    ["remise de 5 %", 18500, 5, 17575],
+    ["remise de 10 %", 74000, 10, 66600],
+    // Sans calcul en centimes, JavaScript donnerait 66.99329999999999
+    ["arrondi au centime inférieur", 99.99, 33, 66.99],
+    // 1000,01 × 0,875 = 875,00875
+    ["arrondi au centime supérieur", 1000.01, 12.5, 875.01],
+  ])("%s : %d € donnent %d €", (_label, quotePrice, discount, finalAmount) => {
+    expect(calcFinalAmount(quotePrice, discount)).toBe(finalAmount);
   });
 });

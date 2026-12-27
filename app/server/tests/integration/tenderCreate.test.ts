@@ -115,6 +115,8 @@ describe("POST /api/references", () => {
       note: "Créée par les tests d'intégration",
       winPrice: null,
       winnerName: null,
+      discount: null,
+      finalAmount: null,
     });
   });
 
@@ -265,6 +267,7 @@ describe("POST /api/references", () => {
       result: "Remportée",
       winnerName: "SPQR",
       winPrice: null,
+      finalAmount: "15000.00",
     });
   });
 
@@ -285,6 +288,7 @@ describe("POST /api/references", () => {
       result: "Perdue",
       winnerName: "Cabinet Alpha",
       winPrice: "42000.00",
+      finalAmount: "15000.00",
     });
   });
 
@@ -326,6 +330,39 @@ describe("POST /api/references", () => {
     expect(response.body).toEqual({
       message:
         "Cabinet retenu : seulement pour un résultat Remportée ou Perdue.",
+    });
+  });
+
+  it("répond 201 pour une AO remportée avec remise, avec le montant final calculé (RG17)", async () => {
+    const response = await postReference({
+      ...validBody(),
+      result: "Remportée",
+      returnDate: "2026-12-15",
+      discount: 10,
+    });
+
+    expect(response.status).toBe(201);
+    createdIds.push(response.body.id);
+
+    const detail = await get(`/api/references/${response.body.id}`);
+    expect(detail.body).toMatchObject({
+      quotePrice: "15000.00",
+      discount: "10.00",
+      finalAmount: "13500.00",
+    });
+  });
+
+  it("répond 400 pour une remise sur une AO perdue (RG17)", async () => {
+    const response = await postReference({
+      ...validBody(),
+      result: "Perdue",
+      returnDate: "2026-12-15",
+      discount: 10,
+    });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({
+      message: "Remise : seulement pour un résultat Remportée.",
     });
   });
 

@@ -48,6 +48,9 @@ export type TenderKpi = {
 };
 
 // Filtres de la liste, déjà validés par tenderSchema.validateTenderFilters : null quand le filtre est absent
+// Référence prête à être enregistrée : le corps vérifié, complété par le service (montant final, RG17)
+export type TenderToCreate = TenderCreateBody & { finalAmount: number | null };
+
 export type TenderFilters = {
   divisionId: number | null;
   communityId: number | null;
@@ -183,8 +186,8 @@ class TenderRepository {
   }
 
   // Enregistre une référence déjà vérifiée par tenderService.checkCreate, et renvoie son identifiant.
-  // Le créateur est l'utilisateur connecté (RG2) ; final_amount sera calculé par le service (RG17, #79).
-  async create(tender: TenderCreateBody, creatorId: number): Promise<number> {
+  // Le créateur est l'utilisateur connecté (RG2) ; final_amount est calculé par le service (RG17).
+  async create(tender: TenderToCreate, creatorId: number): Promise<number> {
     const { rows } = await Pg.query<{ id: number }>(
       `INSERT INTO tenders (
          division_id,
@@ -201,9 +204,11 @@ class TenderRepository {
          note,
          win_price,
          winner_name,
+         discount,
+         final_amount,
          creator_id
        )
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
        RETURNING id`,
       [
         tender.divisionId,
@@ -220,6 +225,8 @@ class TenderRepository {
         tender.note,
         tender.winPrice,
         tender.winnerName,
+        tender.discount,
+        tender.finalAmount,
         creatorId,
       ],
     );
