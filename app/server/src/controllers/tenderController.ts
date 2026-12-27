@@ -1,6 +1,10 @@
 import type { RouteHandler } from "fastify";
-import type { TenderListQuery } from "../middlewares/schemas/tenderSchema";
+import type {
+  TenderCreateBody,
+  TenderListQuery,
+} from "../middlewares/schemas/tenderSchema";
 import tR from "../repositories/tenderRepository";
+import * as tenderService from "../services/tenderService";
 
 const limit = 10;
 
@@ -46,4 +50,22 @@ export const read: RouteHandler<{ Params: { id: string } }> = async (
 // GET /api/references/kpi : total des références actives et nombre par résultat (RG11).
 export const kpi: RouteHandler = async (_req, rep) => {
   return rep.send(await tR.readKpi());
+};
+
+// POST /api/references : crée une référence (RG2), ouverte à tout utilisateur connecté.
+// Le corps est déjà au bon format (tenderSchema.validateTenderCreateBody).
+// Le service vérifie les règles de gestion ; si elles sont respectées, le contrôleur demande l'INSERT au repository.
+export const add: RouteHandler<{ Body: TenderCreateBody }> = async (
+  req,
+  rep,
+) => {
+  const checked = await tenderService.checkCreate(req.body);
+  if (checked.error) {
+    return rep.status(checked.status).send({ message: checked.message });
+  }
+
+  // Le créateur est l'utilisateur connecté, posé sur la requête par auth.verify (jamais lu dans le corps)
+  const creatorId = req.user.id;
+  const id = await tR.create(checked.tender, creatorId);
+  return rep.status(201).send({ message: "Référence créée.", id });
 };

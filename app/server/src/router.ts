@@ -51,11 +51,19 @@ async function router(app: FastifyInstance) {
     consultationController.browse,
   );
 
-  // Tenders (les « références » des utilisateurs), lisibles par tout utilisateur connecté (RG8)
+  // Tenders (les « références » des utilisateurs), lues (RG8) et créées (RG2) par tout utilisateur connecté
   app.get(
     "/api/references/kpi",
     { onRequest: auth.verify },
     tenderController.kpi,
+  );
+  app.post<{ Body: tenderSchema.TenderCreateBody }>(
+    "/api/references",
+    {
+      onRequest: auth.verify,
+      preValidation: tenderSchema.validateTenderCreateBody,
+    },
+    tenderController.add,
   );
   app.get<{ Querystring: tenderSchema.TenderListQuery }>(
     "/api/references",
