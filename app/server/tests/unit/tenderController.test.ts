@@ -326,12 +326,16 @@ const createBodyWithDefaults = {
   ...createBody,
   consultationDetail: null,
   returnDate: null,
+  discount: null,
   pricePosition: null,
   techPosition: null,
   note: null,
   winPrice: null,
   winnerName: null,
 };
+
+// Ce que le service renvoie au contrôleur : le corps complété par le montant final (vide pour une AO en cours)
+const tenderToCreate = { ...createBodyWithDefaults, finalAmount: null };
 
 function postReference(payload: object) {
   return build().inject({ method: "POST", url: "/api/references", payload });
@@ -341,7 +345,7 @@ describe("tenderController.add", () => {
   it("répond 201 avec l'identifiant, et enregistre la référence au nom de l'utilisateur connecté", async () => {
     mockedCheckCreate.mockResolvedValue({
       error: false,
-      tender: createBodyWithDefaults,
+      tender: tenderToCreate,
     });
     mockedCreate.mockResolvedValue(42);
 
@@ -350,7 +354,7 @@ describe("tenderController.add", () => {
     expect(response.statusCode).toBe(201);
     expect(response.json()).toEqual({ message: "Référence créée.", id: 42 });
     expect(mockedCheckCreate).toHaveBeenCalledWith(createBodyWithDefaults);
-    expect(mockedCreate).toHaveBeenCalledWith(createBodyWithDefaults, 7);
+    expect(mockedCreate).toHaveBeenCalledWith(tenderToCreate, 7);
   });
 
   it("répond 400 avec le message du service, sans rien enregistrer", async () => {
@@ -372,7 +376,7 @@ describe("tenderController.add", () => {
   it("répond 500 sans détail technique si l'enregistrement échoue", async () => {
     mockedCheckCreate.mockResolvedValue({
       error: false,
-      tender: createBodyWithDefaults,
+      tender: tenderToCreate,
     });
     mockedCreate.mockRejectedValue(
       new Error('insert or update on table "tenders" violates foreign key'),
@@ -393,7 +397,7 @@ describe("tenderSchema.validateTenderCreateBody", () => {
   it("retire les espaces des textes avant de passer le corps au service", async () => {
     mockedCheckCreate.mockResolvedValue({
       error: false,
-      tender: createBodyWithDefaults,
+      tender: tenderToCreate,
     });
     mockedCreate.mockResolvedValue(42);
 
@@ -441,6 +445,9 @@ describe("tenderSchema.validateTenderCreateBody", () => {
     ],
     [{ winPrice: -100 }, "Prix concurrent gagnant : doit être supérieur à 0."],
     [{ winnerName: "   " }, "Cabinet retenu : ne peut pas être vide."],
+    [{ discount: "dix" }, "Remise : format invalide."],
+    [{ discount: -5 }, "Remise : entre 0 et 100 %."],
+    [{ discount: 101 }, "Remise : entre 0 et 100 %."],
     [{ pricePosition: 19.34 }, "Positionnement prix : format invalide."],
     [{ techPosition: "" }, "Positionnement technique : ne peut pas être vide."],
     [{ finalAmount: 14000 }, "Champ non autorisé."],

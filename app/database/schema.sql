@@ -99,6 +99,14 @@ CREATE TABLE tenders (
 
     CONSTRAINT chk_return_date_result CHECK (
         (return_date IS NOT NULL) = (result IS NOT NULL AND result IN ('Remportée', 'Perdue'))
+    ),
+
+    -- RG17 : la remise ne s'applique qu'à une AO remportée (facultative)
+    CONSTRAINT chk_discount_won CHECK (discount IS NULL OR result = 'Remportée'),
+
+    -- RG17 : le montant final n'existe que pour une AO conclue (Remportée ou Perdue)
+    CONSTRAINT chk_final_amount_concluded CHECK (
+        (final_amount IS NOT NULL) = (result IN ('Remportée', 'Perdue'))
     )
 );
 

@@ -85,6 +85,7 @@ export type TenderCreateBody = {
   returnDate: string | null;
   quotePrice: number;
   result: string;
+  discount: number | null;
   pricePosition: string | null;
   techPosition: string | null;
   note: string | null;
@@ -171,6 +172,18 @@ const tenderCreateBodySchema = Joi.object<TenderCreateBody>({
       "any.required": "Résultat : obligatoire.",
       "string.base": "Résultat : valeur invalide.",
       "any.only": "Résultat : valeur invalide.",
+    }),
+  // Remise en %, colonne DECIMAL(5, 2) : de 0 à 100. Réservée à une AO remportée (contrôle du service, RG17)
+  discount: Joi.number()
+    .min(0)
+    .max(100)
+    .precision(2)
+    .allow(null)
+    .default(null)
+    .messages({
+      "number.base": "Remise : format invalide.",
+      "number.min": "Remise : entre 0 et 100 %.",
+      "number.max": "Remise : entre 0 et 100 %.",
     }),
   // Positionnements : texte libre, sans structure imposée (ex. « 19,34/40 »)
   pricePosition: Joi.string().trim().allow(null).default(null).messages({
