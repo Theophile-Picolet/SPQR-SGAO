@@ -2,32 +2,32 @@ import Pg from "../config/client";
 
 export type Tender = {
   id: number;
-  divisionLabel: string | null;
-  communityLabel: string | null;
-  subjectLabel: string | null;
+  divisionLabel: string;
+  communityLabel: string;
+  subjectLabel: string;
   consultationLabel: string;
   consultationDetail: string | null;
   sendDate: string;
   returnDate: string | null;
-  result: string | null;
-  amount: string | null;
+  result: string;
+  amount: string;
 };
 
 export type TenderDetail = {
   id: number;
-  divisionId: number | null;
-  divisionLabel: string | null;
-  communityId: number | null;
-  communityLabel: string | null;
-  subjectId: number | null;
-  subjectLabel: string | null;
+  divisionId: number;
+  divisionLabel: string;
+  communityId: number;
+  communityLabel: string;
+  subjectId: number;
+  subjectLabel: string;
   consultationId: number;
   consultationLabel: string;
   consultationDetail: string | null;
   sendDate: string;
   returnDate: string | null;
-  quotePrice: string | null;
-  result: string | null;
+  quotePrice: string;
+  result: string;
   pricePosition: string | null;
   techPosition: string | null;
   note: string | null;
