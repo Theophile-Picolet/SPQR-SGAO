@@ -67,9 +67,40 @@ export const checkCreate = async (
     );
   }
 
+  // RG16 : cabinet retenu et prix du concurrent gagnant selon le résultat.
+  // Remportée : le cabinet retenu est SPQR (accepté s'il est envoyé, posé par le serveur sinon), sans prix concurrent.
+  // Perdue : cabinet retenu et prix concurrent facultatifs, saisis par l'utilisateur.
+  // En cours ou En suspens : ni cabinet retenu, ni prix concurrent.
+  let winnerName = body.winnerName;
+
+  if (body.result === "Remportée") {
+    if (body.winnerName !== null && body.winnerName !== "SPQR") {
+      errors.push("Cabinet retenu : SPQR pour un résultat Remportée.");
+    }
+    if (body.winPrice !== null) {
+      errors.push(
+        "Prix concurrent gagnant : seulement pour un résultat Perdue.",
+      );
+    }
+    winnerName = "SPQR";
+  }
+
+  if (!isConcluded) {
+    if (body.winnerName !== null) {
+      errors.push(
+        "Cabinet retenu : seulement pour un résultat Remportée ou Perdue.",
+      );
+    }
+    if (body.winPrice !== null) {
+      errors.push(
+        "Prix concurrent gagnant : seulement pour un résultat Perdue.",
+      );
+    }
+  }
+
   if (errors.length > 0) {
     return { error: true, status: 400, message: errors.join(" ") };
   }
 
-  return { error: false, tender: body };
+  return { error: false, tender: { ...body, winnerName } };
 };

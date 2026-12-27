@@ -231,6 +231,85 @@ describe("POST /api/references", () => {
     });
   });
 
+  it("répond 201 pour une AO remportée, avec SPQR posé comme cabinet retenu (RG16)", async () => {
+    const response = await postReference({
+      ...validBody(),
+      result: "Remportée",
+      returnDate: "2026-12-15",
+    });
+
+    expect(response.status).toBe(201);
+    createdIds.push(response.body.id);
+
+    const detail = await get(`/api/references/${response.body.id}`);
+    expect(detail.body).toMatchObject({
+      result: "Remportée",
+      winnerName: "SPQR",
+      winPrice: null,
+    });
+  });
+
+  it("répond 201 pour une AO perdue avec le cabinet retenu et son prix (RG16)", async () => {
+    const response = await postReference({
+      ...validBody(),
+      result: "Perdue",
+      returnDate: "2026-12-15",
+      winPrice: 42000,
+      winnerName: "Cabinet Alpha",
+    });
+
+    expect(response.status).toBe(201);
+    createdIds.push(response.body.id);
+
+    const detail = await get(`/api/references/${response.body.id}`);
+    expect(detail.body).toMatchObject({
+      result: "Perdue",
+      winnerName: "Cabinet Alpha",
+      winPrice: "42000.00",
+    });
+  });
+
+  it("répond 400 pour un prix concurrent sur une AO remportée (RG16)", async () => {
+    const response = await postReference({
+      ...validBody(),
+      result: "Remportée",
+      returnDate: "2026-12-15",
+      winPrice: 42000,
+    });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({
+      message: "Prix concurrent gagnant : seulement pour un résultat Perdue.",
+    });
+  });
+
+  it("répond 400 pour un autre cabinet que SPQR sur une AO remportée (RG16)", async () => {
+    const response = await postReference({
+      ...validBody(),
+      result: "Remportée",
+      returnDate: "2026-12-15",
+      winnerName: "Cabinet Alpha",
+    });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({
+      message: "Cabinet retenu : SPQR pour un résultat Remportée.",
+    });
+  });
+
+  it("répond 400 pour un cabinet retenu sur une AO en cours (RG16)", async () => {
+    const response = await postReference({
+      ...validBody(),
+      winnerName: "Cabinet Alpha",
+    });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({
+      message:
+        "Cabinet retenu : seulement pour un résultat Remportée ou Perdue.",
+    });
+  });
+
   it("répond 401 sans session, sans rien enregistrer", async () => {
     const response = await request(baseUrl)
       .post("/api/references")

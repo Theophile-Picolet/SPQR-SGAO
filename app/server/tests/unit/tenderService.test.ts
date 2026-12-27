@@ -147,16 +147,13 @@ describe("tenderService.checkCreate", () => {
   });
 
   describe("RG19 : date de retour selon le résultat", () => {
-    it.each(["Remportée", "Perdue"])(
-      "accepte une date de retour pour le résultat %s",
-      async (result) => {
-        const body = { ...validBody, result, returnDate: "2026-12-15" };
+    it("accepte une date de retour pour le résultat Perdue", async () => {
+      const body = { ...validBody, result: "Perdue", returnDate: "2026-12-15" };
 
-        const checked = await checkCreate(body);
+      const checked = await checkCreate(body);
 
-        expect(checked).toEqual({ error: false, tender: body });
-      },
-    );
+      expect(checked).toEqual({ error: false, tender: body });
+    });
 
     it.each(["Remportée", "Perdue"])(
       "refuse le résultat %s sans date de retour",
@@ -186,6 +183,89 @@ describe("tenderService.checkCreate", () => {
           status: 400,
           message:
             "Date de retour : seulement pour un résultat Remportée ou Perdue.",
+        });
+      },
+    );
+  });
+
+  describe("RG16 : cabinet retenu et prix concurrent selon le résultat", () => {
+    // AO remportée valide : la date de retour est obligatoire (RG19)
+    const wonBody = {
+      ...validBody,
+      result: "Remportée",
+      returnDate: "2026-12-15",
+    };
+
+    it("pose SPQR comme cabinet retenu d'une AO remportée quand le front ne l'envoie pas", async () => {
+      const checked = await checkCreate(wonBody);
+
+      expect(checked).toEqual({
+        error: false,
+        tender: { ...wonBody, winnerName: "SPQR" },
+      });
+    });
+
+    it("accepte SPQR envoyé par le front pour une AO remportée", async () => {
+      const body = { ...wonBody, winnerName: "SPQR" };
+
+      const checked = await checkCreate(body);
+
+      expect(checked).toEqual({ error: false, tender: body });
+    });
+
+    it("refuse un autre cabinet que SPQR pour une AO remportée", async () => {
+      const checked = await checkCreate({
+        ...wonBody,
+        winnerName: "Cabinet Alpha",
+      });
+
+      expect(checked).toEqual({
+        error: true,
+        status: 400,
+        message: "Cabinet retenu : SPQR pour un résultat Remportée.",
+      });
+    });
+
+    it("refuse un prix concurrent pour une AO remportée", async () => {
+      const checked = await checkCreate({ ...wonBody, winPrice: 42000 });
+
+      expect(checked).toEqual({
+        error: true,
+        status: 400,
+        message: "Prix concurrent gagnant : seulement pour un résultat Perdue.",
+      });
+    });
+
+    it("accepte le cabinet retenu et le prix concurrent d'une AO perdue", async () => {
+      const body = {
+        ...validBody,
+        result: "Perdue",
+        returnDate: "2026-12-15",
+        winPrice: 42000,
+        winnerName: "Cabinet Alpha",
+      };
+
+      const checked = await checkCreate(body);
+
+      expect(checked).toEqual({ error: false, tender: body });
+    });
+
+    it.each(["En cours", "En suspens"])(
+      "refuse le cabinet retenu et le prix concurrent pour le résultat %s",
+      async (result) => {
+        const checked = await checkCreate({
+          ...validBody,
+          result,
+          winPrice: 42000,
+          winnerName: "Cabinet Alpha",
+        });
+
+        expect(checked).toEqual({
+          error: true,
+          status: 400,
+          message:
+            "Cabinet retenu : seulement pour un résultat Remportée ou Perdue. " +
+            "Prix concurrent gagnant : seulement pour un résultat Perdue.",
         });
       },
     );
