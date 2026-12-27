@@ -1,4 +1,5 @@
 import Pg from "../config/client";
+import type { TenderCreateBody } from "../middlewares/schemas/tenderSchema";
 
 export type Tender = {
   id: number;
@@ -179,6 +180,47 @@ class TenderRepository {
         WHERE is_active = TRUE`,
     );
     return rows[0] as TenderKpi;
+  }
+
+  // Enregistre une référence déjà vérifiée par tenderService.checkCreate, et renvoie son identifiant.
+  // Le créateur est l'utilisateur connecté (RG2) ; final_amount sera calculé par le service (RG17, #79).
+  async create(tender: TenderCreateBody, creatorId: number): Promise<number> {
+    const { rows } = await Pg.query<{ id: number }>(
+      `INSERT INTO tenders (
+         division_id,
+         community_id,
+         subject_id,
+         consultation_id,
+         consultation_detail,
+         send_date,
+         return_date,
+         quote_price,
+         result,
+         note,
+         win_price,
+         winner_name,
+         creator_id
+       )
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+       RETURNING id`,
+      [
+        tender.divisionId,
+        tender.communityId,
+        tender.subjectId,
+        tender.consultationId,
+        tender.consultationDetail,
+        tender.sendDate,
+        tender.returnDate,
+        tender.quotePrice,
+        tender.result,
+        tender.note,
+        tender.winPrice,
+        tender.winnerName,
+        creatorId,
+      ],
+    );
+    // INSERT ... RETURNING renvoie toujours la ligne créée
+    return (rows[0] as { id: number }).id;
   }
 }
 

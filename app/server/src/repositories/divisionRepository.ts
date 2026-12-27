@@ -18,6 +18,18 @@ class DivisionRepository {
     );
     return rows;
   }
+
+  // Division active par son identifiant (RG14), null si elle n'existe pas ou est désactivée
+  async readActiveById(id: number): Promise<Division | null> {
+    const { rows } = await Pg.query<Division>(
+      `SELECT id, label
+         FROM divisions
+        WHERE id = $1
+          AND is_active = TRUE`,
+      [id],
+    );
+    return rows[0] ?? null;
+  }
 }
 
 export default new DivisionRepository();
