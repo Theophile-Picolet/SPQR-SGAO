@@ -110,9 +110,28 @@ describe("POST /api/references", () => {
       returnDate: null,
       quotePrice: "15000.00",
       result: "En cours",
+      pricePosition: null,
+      techPosition: null,
       note: "Créée par les tests d'intégration",
       winPrice: null,
       winnerName: null,
+    });
+  });
+
+  it("répond 201 avec le positionnement prix et technique, relu dans le détail", async () => {
+    const response = await postReference({
+      ...validBody(),
+      pricePosition: "19,34/40",
+      techPosition: "16/30 références ; 10/30 méthodologie ; TOTAL : 41/60",
+    });
+
+    expect(response.status).toBe(201);
+    createdIds.push(response.body.id);
+
+    const detail = await get(`/api/references/${response.body.id}`);
+    expect(detail.body).toMatchObject({
+      pricePosition: "19,34/40",
+      techPosition: "16/30 références ; 10/30 méthodologie ; TOTAL : 41/60",
     });
   });
 

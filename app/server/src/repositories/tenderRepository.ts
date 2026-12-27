@@ -196,12 +196,14 @@ class TenderRepository {
          return_date,
          quote_price,
          result,
+         price_position,
+         tech_position,
          note,
          win_price,
          winner_name,
          creator_id
        )
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
        RETURNING id`,
       [
         tender.divisionId,
@@ -213,6 +215,8 @@ class TenderRepository {
         tender.returnDate,
         tender.quotePrice,
         tender.result,
+        tender.pricePosition,
+        tender.techPosition,
         tender.note,
         tender.winPrice,
         tender.winnerName,
