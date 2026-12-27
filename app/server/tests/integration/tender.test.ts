@@ -65,11 +65,11 @@ describe("GET /api/references", () => {
 
 type Row = {
   id: number;
-  divisionLabel: string | null;
-  communityLabel: string | null;
+  divisionLabel: string;
+  communityLabel: string;
   sendDate: string;
-  result: string | null;
-  amount: string | null;
+  result: string;
+  amount: string;
 };
 
 // Toutes les pages d'une recherche : le résultat attendu de chaque filtre est calculé sur la liste complète
@@ -134,7 +134,7 @@ describe("GET /api/references avec filtres", () => {
   it("filtre par montant affiché, bornes comprises", async () => {
     await expectFilter("minAmount=20000&maxAmount=60000", (row) => {
       const amount = Number(row.amount);
-      return row.amount !== null && amount >= 20000 && amount <= 60000;
+      return amount >= 20000 && amount <= 60000;
     });
   });
 

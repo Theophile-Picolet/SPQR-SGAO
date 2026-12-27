@@ -56,16 +56,16 @@ CREATE INDEX idx_consultations_active ON consultations(label) WHERE is_active = 
 
 CREATE TABLE tenders (
     id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    division_id INTEGER,
-    community_id INTEGER,
-    subject_id INTEGER,
+    division_id INTEGER NOT NULL,
+    community_id INTEGER NOT NULL,
+    subject_id INTEGER NOT NULL,
     consultation_id INTEGER NOT NULL,
     consultation_detail VARCHAR(255),
 
     send_date DATE NOT NULL,
     return_date DATE,
-    quote_price DECIMAL(12, 2) CHECK (quote_price > 0),
-    result VARCHAR(50) CHECK (result IN ('Remportée', 'Perdue', 'En cours', 'En suspens')),
+    quote_price DECIMAL(12, 2) NOT NULL CHECK (quote_price > 0),
+    result VARCHAR(50) NOT NULL CHECK (result IN ('Remportée', 'Perdue', 'En cours', 'En suspens')),
 
     price_position TEXT,
     tech_position TEXT,
@@ -94,7 +94,7 @@ CREATE TABLE tenders (
     CONSTRAINT chk_winner_consistency CHECK (
         (result = 'Remportée' AND winner_name = 'SPQR' AND win_price IS NULL)
      OR (result = 'Perdue')
-     OR ((result IS NULL OR result IN ('En cours', 'En suspens')) AND winner_name IS NULL AND win_price IS NULL)
+     OR (result IN ('En cours', 'En suspens') AND winner_name IS NULL AND win_price IS NULL)
     ),
 
     CONSTRAINT chk_return_date_result CHECK (
