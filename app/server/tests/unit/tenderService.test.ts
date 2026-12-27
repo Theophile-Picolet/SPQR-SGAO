@@ -26,6 +26,8 @@ const validBody: TenderCreateBody = {
   returnDate: null,
   quotePrice: 15000,
   result: "En cours",
+  pricePosition: null,
+  techPosition: null,
   note: null,
   winPrice: null,
   winnerName: null,
