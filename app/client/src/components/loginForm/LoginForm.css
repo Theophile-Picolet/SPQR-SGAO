@@ -1,0 +1,94 @@
+/* Formulaire de l'écran 01 Login : champs en verre, encadré d'erreur (maquette « Compte désactivé ») et bouton rouge.
+   Valeurs reprises de l'export de la maquette (docs/wireframes/export-spqr, écrans hf-01). */
+
+/* Même espace que la carte entre les champs, l'encadré d'erreur et le bouton */
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spqr-space-3);
+  text-align: left;
+}
+
+/* Les deux champs, plus serrés entre eux */
+.login-form__fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spqr-space-2);
+}
+
+.login-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spqr-gap-field);
+
+  & > label {
+    color: var(--glass-text-secondary);
+    font-size: var(--spqr-font-size-caption);
+    font-weight: var(--spqr-font-weight-medium);
+  }
+
+  & > input {
+    height: var(--spqr-control-height-input);
+    padding: 0 var(--spqr-padding-control-x);
+    background: var(--glass-bg-input);
+    border: var(--spqr-border-width) solid var(--glass-stroke-input);
+    border-radius: var(--glass-radius-control);
+    color: var(--glass-text-primary);
+    font-size: var(--spqr-font-size-body);
+    text-align: center;
+  }
+
+  & > input::placeholder {
+    color: var(--glass-text-placeholder);
+  }
+
+  & > input:focus-visible {
+    outline: var(--spqr-focus-width) solid var(--glass-text-secondary);
+    outline-offset: var(--spqr-focus-width);
+  }
+}
+
+.login-form__error {
+  display: flex;
+  align-items: center;
+  gap: var(--spqr-gap-icon);
+  padding: var(--spqr-padding-alert-y) var(--spqr-padding-control-x);
+  background: var(--spqr-danger-soft-bg);
+  border: var(--spqr-border-width) solid var(--spqr-danger-soft-stroke);
+  border-radius: var(--spqr-radius-alert);
+  color: var(--spqr-danger-soft-text);
+  font-size: var(--spqr-font-size-small);
+
+  & > svg {
+    flex: none;
+    width: var(--spqr-icon-size);
+    height: var(--spqr-icon-size);
+    color: var(--spqr-danger-soft-icon);
+  }
+}
+
+.login-form__submit {
+  height: var(--spqr-control-height-button);
+  background: var(--spqr-accent);
+  border: 0;
+  border-radius: var(--glass-radius-control);
+  box-shadow: var(--spqr-shadow-accent);
+  color: var(--white);
+  font-size: var(--spqr-font-size-lead);
+  font-weight: var(--spqr-font-weight-semibold);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--spqr-danger-hover);
+  }
+
+  &:focus-visible {
+    outline: var(--spqr-focus-width) solid var(--white);
+    outline-offset: var(--spqr-focus-width);
+  }
+
+  &:disabled {
+    cursor: wait;
+    opacity: var(--spqr-opacity-disabled);
+  }
+}
