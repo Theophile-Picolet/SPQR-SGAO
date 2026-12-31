@@ -47,6 +47,16 @@ function build(secret = testSecret) {
   );
   app.get("/api/auth/account", { onRequest: auth.verify }, auth.sendUserData);
   app.post("/api/auth/logout", auth.logout);
+  app.get(
+    "/test/admin",
+    { onRequest: [auth.verify, auth.authorize("admin")] },
+    handler,
+  );
+  app.get(
+    "/test/staff",
+    { onRequest: [auth.verify, auth.authorize("admin", "manager")] },
+    handler,
+  );
   return app;
 }
 
@@ -55,6 +65,9 @@ function postLogin(app: ReturnType<typeof build>, payload: object) {
 }
 
 const body = { email: "marie.petit@example.com", password: "Bon-mdp-2026!" };
+
+// Handler des routes de test d'authorize : sert à vérifier qu'il n'est jamais appelé en cas de refus
+const handler = jest.fn(async () => ({ ok: true }));
 
 afterEach(() => {
   jest.clearAllMocks();
@@ -212,12 +225,16 @@ describe("POST /api/auth/login : validation Joi", () => {
 
 // Un token signé par l'application de test (ou par une autre, pour un token falsifié)
 async function signToken(
-  options: { secret?: string; clockTimestamp?: number } = {},
+  options: {
+    secret?: string;
+    clockTimestamp?: number;
+    role?: "consultant" | "manager" | "admin";
+  } = {},
 ) {
   const signer = build(options.secret);
   await signer.ready();
   return signer.jwt.sign(
-    { id: 3, role: "consultant" },
+    { id: 3, role: options.role ?? "consultant" },
     options.clockTimestamp
       ? { clockTimestamp: options.clockTimestamp }
       : undefined,
@@ -306,6 +323,76 @@ describe("GET /api/auth/account : auth.verify", () => {
 
     expect(response.statusCode).toBe(500);
     expect(response.json().message).toBe("Une erreur interne est survenue.");
+  });
+});
+
+describe("auth.authorize", () => {
+  function getAs(url: string, token?: string) {
+    return build().inject({
+      method: "GET",
+      url,
+      cookies: token ? { auth: token } : undefined,
+    });
+  }
+
+  it("laisse passer un rôle de la liste", async () => {
+    mockedReadActiveById.mockResolvedValue({ ...consultant, role: "admin" });
+
+    const response = await getAs(
+      "/test/admin",
+      await signToken({ role: "admin" }),
+    );
+
+    expect(response.statusCode).toBe(200);
+    expect(handler).toHaveBeenCalledTimes(1);
+  });
+
+  it("accepte chacun des rôles listés", async () => {
+    mockedReadActiveById.mockResolvedValue({ ...consultant, role: "manager" });
+
+    const response = await getAs(
+      "/test/staff",
+      await signToken({ role: "manager" }),
+    );
+
+    expect(response.statusCode).toBe(200);
+  });
+
+  it("répond 403 à un rôle absent de la liste, sans appeler la route", async () => {
+    mockedReadActiveById.mockResolvedValue(consultant);
+
+    const response = await getAs("/test/admin", await signToken());
+
+    expect(response.statusCode).toBe(403);
+    expect(response.json()).toEqual({ message: "Accès refusé." });
+    expect(handler).not.toHaveBeenCalled();
+  });
+
+  it("répond 401, et pas 403, sans cookie", async () => {
+    const response = await getAs("/test/admin");
+
+    expect(response.statusCode).toBe(401);
+    expect(response.json()).toEqual(invalidSessionError);
+    expect(handler).not.toHaveBeenCalled();
+  });
+
+  it("juge le rôle lu en base, pas celui du token", async () => {
+    // Token de consultant, compte promu admin depuis la connexion
+    mockedReadActiveById.mockResolvedValue({ ...consultant, role: "admin" });
+
+    const promoted = await getAs("/test/admin", await signToken());
+
+    expect(promoted.statusCode).toBe(200);
+
+    // Token d'admin, compte rétrogradé en consultant depuis la connexion
+    mockedReadActiveById.mockResolvedValue(consultant);
+
+    const demoted = await getAs(
+      "/test/admin",
+      await signToken({ role: "admin" }),
+    );
+
+    expect(demoted.statusCode).toBe(403);
   });
 });
 

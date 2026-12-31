@@ -23,6 +23,7 @@ const authCookieOptions = {
 } as const;
 
 const invalidSessionError = { message: "Session expirée ou invalide." };
+const forbiddenError = { message: "Accès refusé." };
 
 // L'utilisateur renvoyé au front et posé sur la requête : jamais le hash ni l'email.
 function toSessionUser(user: UserAccount) {
@@ -81,6 +82,17 @@ export const verify: onRequestAsyncHookHandler = async (req, rep) => {
 // GET /api/auth/account, après verify : l'utilisateur connecté (RG1).
 export const sendUserData: RouteHandler = async (req, rep) => {
   return rep.send(req.user);
+};
+
+// Hook onRequest des routes réservées à certains rôles, à placer APRÈS verify :
+//   onRequest: [auth.verify, auth.authorize("admin", "manager")]
+// verify a déjà posé req.user (rôle relu en base). 403 si ce rôle n'est pas dans la liste.
+export const authorize = (...roles: Role[]): onRequestAsyncHookHandler => {
+  return async (req, rep) => {
+    if (!roles.includes(req.user.role)) {
+      return rep.status(403).send(forbiddenError);
+    }
+  };
 };
 
 // POST /api/auth/logout : efface le cookie (Max-Age=0), avec ou sans session en cours.
