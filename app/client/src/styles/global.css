@@ -54,6 +54,65 @@
   --spqr-radius: 0.375rem;
   --spqr-font:
     "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Police du sigle S·G·A·O, chargée depuis Google Fonts par la page de connexion (app/page.tsx) */
+  --spqr-font-acronym: "Cormorant Garamond", Garamond, serif;
+
+  /* Valeurs relevées dans l'export de la maquette (docs/wireframes/export-spqr, écrans 01 Login).
+     L'export remplace les variables de Pencil par leurs valeurs : les noms ci-dessous sont les nôtres,
+     par rôle, et par valeur quand le rôle est déjà pris. */
+
+  /* Espacements propres aux composants (hors échelle --spqr-space) */
+  --spqr-gap-field: 6px; /* entre un label et son champ */
+  --spqr-gap-icon: 10px; /* entre une icône et son texte (encadré d'erreur) */
+  --spqr-padding-control-x: 14px; /* padding horizontal des champs et de l'encadré d'erreur */
+  --spqr-padding-alert-y: 12px; /* padding vertical de l'encadré d'erreur */
+
+  /* Tailles de police */
+  --spqr-font-size-acronym-desktop: 72px; /* sigle S·G·A·O */
+  --spqr-font-size-acronym-mobile: 52px;
+  --spqr-font-size-title: 22px; /* titre de la carte */
+  --spqr-font-size-lead: 15px; /* nom complet sous le sigle, bouton */
+  --spqr-font-size-body: 14px; /* texte des champs */
+  --spqr-font-size-small: 13px; /* sous-titre de la carte, encadré d'erreur, mention du bas */
+  --spqr-font-size-caption: 12px; /* labels, texte d'aide */
+
+  /* Graisses et hauteurs de ligne */
+  --spqr-font-weight-bold: 700;
+  --spqr-font-weight-semibold: 600;
+  --spqr-font-weight-medium: 500;
+  --spqr-font-weight-light: 300; /* sigle */
+  --spqr-line-height-acronym: 1.25;
+  --spqr-line-height-body: 1.4;
+  --spqr-letter-spacing-acronym: -0.04em;
+  --spqr-opacity-acronym: 0.5; /* sigle en filigrane, points rouges compris */
+
+  /* Contrôles */
+  --spqr-control-height-input: 44px;
+  --spqr-control-height-button: 46px;
+  --spqr-icon-size: 16px;
+  --spqr-radius-alert: 8px; /* encadré d'erreur */
+  --spqr-border-width: 1px;
+  --spqr-focus-width: 2px; /* absent de la maquette : contour et décalage du focus clavier */
+  --spqr-opacity-disabled: 0.7; /* absent de la maquette : bouton désactivé pendant l'envoi */
+
+  /* Mise en page de l'écran de connexion */
+  --spqr-login-page-padding-top-desktop: 128px; /* fixe : rien ne bouge quand l'erreur apparaît */
+  --spqr-login-page-padding-top-mobile: 104px;
+  --spqr-login-page-gap-mobile: 20px; /* en desktop : --spqr-space-4 */
+  --spqr-login-footer-offset-desktop: -12px; /* rapproche la mention de la carte : 20px visibles */
+  --spqr-login-logo-left-desktop: 40px; /* en haut : --spqr-space-4 ; en mobile : --spqr-space-3 */
+  --spqr-login-logo-width-desktop: 260px;
+  --spqr-login-logo-width-mobile: 170px;
+  --spqr-login-card-width-desktop: 400px;
+  --spqr-login-card-width-mobile: 340px;
+  --spqr-login-card-padding-desktop: 48px 40px;
+  --spqr-login-card-padding-mobile: 40px 32px;
+  --spqr-page-min-height: 100vh;
+
+  /* Points de rupture. Une variable CSS ne fonctionne pas dans la condition d'un @media :
+     ces valeurs restent écrites dans chaque fichier, à garder identiques. */
+  /* desktop: 1024px */ /* login.css, LoginForm.css, styleguide */
+  /* tablette: 600px */ /* dashboard.css, repris du styleguide */
 
   /* Verre : fonds, contours et textes */
   --glass-bg-strong: #ffffff26;
@@ -67,6 +126,7 @@
   --glass-text-secondary: #ffffffcc;
   --glass-text-tertiary: #ffffffb3;
   --glass-text-placeholder: #ffffff80;
+  --glass-text-muted: #ffffff99; /* texte d'aide */
   --glass-overlay-dark: #0a1a2ecc;
 
   /* Verre : survol et mise en avant */
@@ -81,6 +141,10 @@
   --glass-blur-strong: 24px;
   --glass-blur-medium: 20px;
   --glass-blur-soft: 16px;
+
+  /* Ombres */
+  --glass-shadow-login-card: 0 12px 32px #00000055;
+  --spqr-shadow-accent: 0 4px 12px #d6303166; /* bouton rouge */
 }
 
 /* Remise à zéro commune à toute l'application : comme dans la maquette, le padding et la bordure
@@ -91,8 +155,15 @@
   box-sizing: border-box;
 }
 
+/* Fond commun à toutes les pages (maquettes 01 et 02) : la coupole sous un voile bleu nuit.
+   Posé sur le body du layout racine, il reste en place quand on change de page. */
 body {
+  min-height: var(--spqr-page-min-height);
   margin: 0;
+  background:
+    linear-gradient(var(--glass-overlay-dark), var(--glass-overlay-dark)),
+    url("/images/header-spqr-coupole.jpg") center / cover no-repeat;
+  color: var(--glass-text-primary);
   font-family: var(--spqr-font);
 }
 

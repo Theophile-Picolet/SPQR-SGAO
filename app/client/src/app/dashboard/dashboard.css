@@ -1,0 +1,20 @@
+/* Mise en page provisoire du tableau de bord, reprise du styleguide : menu de gauche et colonne principale */
+.dashboard {
+  display: flex;
+  min-height: var(--spqr-page-min-height);
+}
+
+.dashboard__main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dashboard__content {
+  padding: var(--spqr-space-2);
+
+  @media (min-width: 600px) {
+    padding: var(--spqr-space-3);
+  }
+}
