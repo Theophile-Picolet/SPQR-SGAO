@@ -1,0 +1,135 @@
+/* Écran 01 Login, en mobile first (maquette 390px), desktop à partir de 1024px (maquette 1440px).
+   Tout est centré sur un seul axe : sigle, carte de connexion, mention du bas ; le logo est en haut à gauche.
+   Le fond de coupole vient du body (global.css). */
+
+/* Le padding du haut est fixe : rien ne bouge quand l'encadré d'erreur apparaît.
+   min-height et le padding du bas laissent la page défiler sur les petits écrans. */
+.login {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--spqr-login-page-gap-mobile);
+  min-height: var(--spqr-page-min-height);
+  padding: var(--spqr-login-page-padding-top-mobile) var(--spqr-space-3)
+    var(--spqr-space-3);
+
+  @media (min-width: 1024px) {
+    gap: var(--spqr-space-4);
+    padding: var(--spqr-login-page-padding-top-desktop) var(--spqr-space-3)
+      var(--spqr-space-4);
+  }
+}
+
+/* Logo sorti du flux, en haut à gauche */
+.login__logo {
+  position: absolute;
+  top: var(--spqr-space-3);
+  left: var(--spqr-space-3);
+  width: var(--spqr-login-logo-width-mobile);
+  height: auto;
+
+  @media (min-width: 1024px) {
+    top: var(--spqr-space-4);
+    left: var(--spqr-login-logo-left-desktop);
+    width: var(--spqr-login-logo-width-desktop);
+  }
+}
+
+/* Sigle et nom complet, au-dessus de la carte */
+.login__brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spqr-space-1);
+  text-align: center;
+}
+
+/* Sigle en filigrane : l'opacité s'applique aussi aux points rouges */
+.login__acronym {
+  color: var(--white);
+  font-family: var(--spqr-font-acronym);
+  font-size: var(--spqr-font-size-acronym-mobile);
+  font-weight: var(--spqr-font-weight-light);
+  letter-spacing: var(--spqr-letter-spacing-acronym);
+  line-height: var(--spqr-line-height-acronym);
+  opacity: var(--spqr-opacity-acronym);
+
+  @media (min-width: 1024px) {
+    font-size: var(--spqr-font-size-acronym-desktop);
+  }
+}
+
+.login__acronym-dot {
+  color: var(--spqr-accent);
+}
+
+.login__name {
+  color: var(--glass-text-tertiary);
+  font-size: var(--spqr-font-size-lead);
+  line-height: var(--spqr-line-height-body);
+}
+
+/* Carte de connexion en verre */
+.login__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spqr-space-3);
+  width: 100%;
+  max-width: var(--spqr-login-card-width-mobile);
+  padding: var(--spqr-login-card-padding-mobile);
+  background: var(--glass-bg-strong);
+  border: var(--spqr-border-width) solid var(--glass-stroke-strong);
+  border-radius: var(--glass-radius-pill);
+  backdrop-filter: blur(var(--glass-blur-strong));
+  box-shadow: var(--glass-shadow-login-card);
+  text-align: center;
+
+  @media (min-width: 1024px) {
+    max-width: var(--spqr-login-card-width-desktop);
+    padding: var(--spqr-login-card-padding-desktop);
+  }
+}
+
+/* En-tête de la carte : « Connexion » et son sous-titre, espacés comme le reste de la carte */
+.login__header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spqr-space-3);
+}
+
+.login__title {
+  font-size: var(--spqr-font-size-title);
+  font-weight: var(--spqr-font-weight-bold);
+}
+
+.login__subtitle {
+  color: var(--glass-text-tertiary);
+  font-size: var(--spqr-font-size-small);
+}
+
+.login__help {
+  color: var(--glass-text-muted);
+  font-size: var(--spqr-font-size-caption);
+}
+
+/* Le texte d'aide passe sur deux lignes sur mobile, une seule sur desktop */
+.login__help-break {
+  @media (min-width: 1024px) {
+    display: none;
+  }
+}
+
+/* Mention du bas : en desktop, rapprochée de la carte (20px visibles au lieu de 32px) */
+.login__footer {
+  color: var(--glass-text-tertiary);
+  font-size: var(--spqr-font-size-small);
+  line-height: var(--spqr-line-height-body);
+  text-align: center;
+
+  @media (min-width: 1024px) {
+    margin-top: var(--spqr-login-footer-offset-desktop);
+  }
+}
